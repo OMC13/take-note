@@ -183,6 +183,7 @@ h('folders:list', () => store.listFolders());
 h('folders:create', (name) => store.createFolder(name));
 h('folders:rename', (oldName, newName) => store.renameFolder(oldName, newName));
 h('folders:delete', (name) => store.deleteFolder(name));
+h('folders:set-meta', (name, meta) => store.setFolderMeta(name, meta));
 
 h('assets:save-data', (noteId, dataUrl, ext) => store.saveAssetData(noteId, dataUrl, ext));
 h('assets:save-file', (noteId, filePath) => store.saveAssetFile(noteId, filePath));

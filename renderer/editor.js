@@ -2,7 +2,7 @@
 document.execCommand('defaultParagraphSeparator', false, 'p');
 
 const BLOCK_SEL = 'p,div,h1,h2,h3,blockquote,pre,li';
-const isBlock = (n) => n && n.nodeType === 1 && /^(P|DIV|H1|H2|H3|BLOCKQUOTE|PRE|LI|UL|OL)$/.test(n.tagName);
+const isBlock = (n) => n && n.nodeType === 1 && /^(P|DIV|H1|H2|H3|BLOCKQUOTE|PRE|LI|UL|OL|TABLE|HR)$/.test(n.tagName);
 
 function fontStack(family) {
   const f = family && family !== 'TN Plex Arabic' ? `"${family}", ` : '';
@@ -15,11 +15,16 @@ class NoteEditor {
     this.tab = tab; this.app = app; this.note = null; this.saving = Promise.resolve(); this.status = 'saved';
     this.el = h('div', { class: 'editor note' });
     this.page = h('div', { class: 'page' });
+    this.cover = h('div', { class: 'n-cover' });
+    this.head = h('div', { class: 'n-head' });
+    this.iconEl = h('button', { class: 'n-icon' });
+    this.addBar = h('div', { class: 'n-addbar' });
     this.title = h('input', { class: 'n-title', placeholder: t('titlePh'), spellcheck: 'false', dir: 'auto' });
     this.meta = h('div', { class: 'n-meta' });
     this.body = h('div', { class: 'n-body', contenteditable: 'true', 'data-placeholder': t('bodyPh') });
-    this.page.append(this.title, this.meta, this.body);
-    this.el.append(this.page);
+    this.head.append(this.iconEl, this.addBar);
+    this.page.append(this.head, this.title, this.meta, this.body);
+    this.el.append(this.cover, this.page);
     this.scheduleSave = debounce(() => this.save(), 700);
     this.bind();
   }
@@ -34,8 +39,46 @@ class NoteEditor {
     this.normalize(true);
     this.applyFont();
     this.renderMeta();
+    this.renderHeader();
     this.updateEmpty();
     return true;
+  }
+
+  // ---------- icon & cover (Notion-style) ----------
+  renderHeader() {
+    const n = this.note;
+    this.cover.hidden = !n.cover;
+    this.el.classList.toggle('has-cover', !!n.cover);
+    this.cover.style.background = coverCss(n.cover);
+    this.cover.innerHTML = '';
+    if (n.cover) {
+      const bar = h('div', { class: 'cover-actions' });
+      const chg = h('button', { class: 'btn small' }, esc(t('changeCover'))); chg.onclick = () => this.pickCover(chg);
+      const rm = h('button', { class: 'btn small' }, esc(t('removeCover'))); rm.onclick = () => this.setMeta({ cover: '' });
+      bar.append(chg, rm); this.cover.append(bar);
+    }
+    this.iconEl.hidden = !n.icon;
+    this.iconEl.textContent = n.icon || '';
+    this.iconEl.onclick = () => showEmojiPicker(this.iconEl, (em) => this.setMeta({ icon: em }));
+    this.addBar.innerHTML = '';
+    if (!n.icon) { const b = h('button', { class: 'add-btn' }, `☺ ${esc(t('addIcon'))}`); b.onclick = () => showEmojiPicker(b, (em) => this.setMeta({ icon: em })); this.addBar.append(b); }
+    if (!n.cover) { const b = h('button', { class: 'add-btn' }, `${icon('image')}${esc(t('addCover'))}`); b.onclick = () => this.pickCover(b); this.addBar.append(b); }
+  }
+  pickCover(anchor) {
+    showCoverPicker(anchor, async (v) => {
+      if (v === 'upload') {
+        const files = await tn.pickImages();
+        if (!files.length) return;
+        v = await tn.assets.saveFile(this.note.id, files[0]);
+      }
+      this.setMeta({ cover: v });
+    });
+  }
+  setMeta(patch) {
+    Object.assign(this.note, patch);
+    this.renderHeader();
+    this.touch();
+    this.app.libraryDirty = true;
   }
 
   font() {
@@ -71,7 +114,12 @@ class NoteEditor {
     this.title.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || (e.key === 'ArrowDown')) { e.preventDefault(); this.focusBody(true); }
     });
-    b.addEventListener('input', () => { this.normalize(false); this.updateEmpty(); this.touch(); });
+    b.addEventListener('input', (e) => {
+      if (e.inputType === 'insertText' && this.markdownShortcut(e.data)) return;
+      this.normalize(false); this.updateEmpty(); this.touch();
+      this.slashInput(e);
+    });
+    b.addEventListener('blur', () => setTimeout(() => this.closeSlash(), 150));
     b.addEventListener('keydown', (e) => this.onKey(e));
     b.addEventListener('keyup', (e) => this.onKeyUp(e));
     b.addEventListener('paste', (e) => this.onPaste(e));
@@ -103,8 +151,8 @@ class NoteEditor {
   // ---------- direction handling ----------
   blockOf(node) {
     while (node && node !== this.body) {
-      if (node.nodeType === 1 && node.parentNode === this.body && !/^(UL|OL)$/.test(node.tagName)) return node;
-      if (node.nodeType === 1 && node.tagName === 'LI') return node;
+      if (node.nodeType === 1 && /^(TD|TH|LI)$/.test(node.tagName)) return node;
+      if (node.nodeType === 1 && node.parentNode === this.body && !/^(UL|OL|TABLE)$/.test(node.tagName)) return node;
       node = node.parentNode;
     }
     return null;
@@ -113,7 +161,8 @@ class NoteEditor {
     const out = [];
     for (const ch of this.body.children) {
       if (/^(UL|OL)$/.test(ch.tagName)) out.push(...ch.querySelectorAll('li'));
-      else out.push(ch);
+      else if (ch.tagName === 'TABLE') out.push(...ch.querySelectorAll('td,th'));
+      else if (ch.tagName !== 'HR') out.push(ch);
     }
     return out;
   }
@@ -145,6 +194,8 @@ class NoteEditor {
     }
     if (run) { const s = getSelection(); if (s.rangeCount && run.contains(s.anchorNode)) { /* caret preserved */ } }
     if (!this.body.firstChild) this.body.innerHTML = '<p><br></p>';
+    const lastEl = this.body.lastElementChild;
+    if (lastEl && /^(TABLE|HR|PRE|BLOCKQUOTE)$/.test(lastEl.tagName)) this.body.append(h('p', {}, '<br>'));
     if (full) {
       let prev = null;
       for (const b of this.allBlocks()) prev = this.applyDir(b, prev);
@@ -190,6 +241,8 @@ class NoteEditor {
 
   // ---------- keyboard ----------
   onKey(e) {
+    if (this.slash && this.slashKey(e)) return;
+    if (e.key === 'Tab' && this.cellOf(getSelection().anchorNode)) { e.preventDefault(); this.tableTab(e.shiftKey); return; }
     this._shiftCombo = e.key === 'Shift' && e.ctrlKey && !e.altKey ? e.location : (e.key === 'Control' && e.shiftKey ? this._shiftCombo : 0);
     if (e.key === 'Tab') {
       e.preventDefault();
@@ -278,6 +331,13 @@ class NoteEditor {
   }
 
   onMouseDown(e) {
+    const co = e.target.closest && e.target.closest('blockquote.callout');
+    if (co && this.body.contains(co)) {
+      const r = co.getBoundingClientRect(), fs = parseFloat(getComputedStyle(co).fontSize);
+      const rtl = co.getAttribute('dir') === 'rtl';
+      const inIcon = (rtl ? e.clientX > r.right - fs * 2.6 : e.clientX < r.left + fs * 2.6) && e.clientY < r.top + fs * 2.4;
+      if (inIcon) { e.preventDefault(); showEmojiPicker(null, (em) => { co.dataset.icon = em || '💡'; this.touch(); }, e.clientX, e.clientY + 10); return; }
+    }
     const li = e.target.closest && e.target.closest('ul.checklist > li');
     if (li && li.parentNode.closest('.n-body') === this.body) {
       const r = li.getBoundingClientRect();
@@ -303,6 +363,182 @@ class NoteEditor {
       this.body.querySelectorAll('img.selected').forEach(i => i.classList.remove('selected'));
       this.app.hideImgBar();
     }
+  }
+
+  // ---------- blocks (Notion-style) ----------
+  blockCommands() {
+    return [
+      { id: 'text', label: t('blkText'), ico: 'text_font', keys: 'text paragraph نص', run: () => this.formatBlock('p') },
+      { id: 'h1', label: t('blkH1'), ico: 'text_font_size', keys: 'h1 heading title عنوان', run: () => this.formatBlock('h1') },
+      { id: 'h2', label: t('blkH2'), ico: 'text_font_size', keys: 'h2 heading عنوان', run: () => this.formatBlock('h2') },
+      { id: 'h3', label: t('blkH3'), ico: 'text_font_size', keys: 'h3 heading عنوان', run: () => this.formatBlock('h3') },
+      { id: 'todo', label: t('checklist'), ico: 'task_list_ltr', keys: 'todo check task checklist مهام', run: () => this.toggleChecklist() },
+      { id: 'ul', label: t('bullets'), ico: 'text_bullet_list_ltr', keys: 'bullet list ul قائمة', run: () => this.exec('insertUnorderedList') },
+      { id: 'ol', label: t('numbers'), ico: 'text_number_list_ltr', keys: 'number ordered ol قائمة مرقمة', run: () => this.exec('insertOrderedList') },
+      { id: 'table', label: t('blkTable'), ico: 'table', keys: 'table grid جدول', run: () => this.insertTable() },
+      { id: 'quote', label: t('blkQuote'), ico: 'text_quote', keys: 'quote اقتباس', run: () => this.formatBlock('blockquote') },
+      { id: 'callout', label: t('blkCallout'), ico: 'lightbulb', keys: 'callout note tip ملاحظة تنبيه', run: () => this.insertCallout() },
+      { id: 'divider', label: t('blkDivider'), ico: 'line_horizontal_1', keys: 'divider line hr separator فاصل خط', run: () => this.insertDivider() },
+      { id: 'code', label: t('blkCode'), ico: 'code', keys: 'code كود', run: () => this.insertCode() },
+      { id: 'image', label: t('insertImage'), ico: 'image', keys: 'image photo picture صورة', run: () => this.pickImages() },
+      { id: 'sketch', label: t('sketch'), ico: 'inking_tool', keys: 'sketch draw drawing رسم', run: () => this.openSketch() }
+    ];
+  }
+  slashInput(e) {
+    const s = getSelection();
+    if (!s.rangeCount) return;
+    const node = s.anchorNode, off = s.anchorOffset;
+    if (e.inputType === 'insertText' && e.data === '/' && node.nodeType === 3) {
+      const before = node.nodeValue.slice(0, off - 1);
+      if (!before || /\s$/.test(before)) { this.slash = { node, offset: off - 1, sel: 0 }; this.renderSlash(); return; }
+    }
+    if (!this.slash) return;
+    if (node !== this.slash.node || off <= this.slash.offset || node.nodeValue[this.slash.offset] !== '/') return this.closeSlash();
+    const q = node.nodeValue.slice(this.slash.offset + 1, off);
+    if (/\s/.test(q) || q.length > 20) return this.closeSlash();
+    this.slash.sel = 0;
+    this.renderSlash();
+  }
+  slashQuery() { const s = this.slash; return s ? s.node.nodeValue.slice(s.offset + 1, getSelection().anchorOffset).toLowerCase() : ''; }
+  slashItems() {
+    const q = this.slashQuery();
+    return this.blockCommands().filter(c => !q || c.label.toLowerCase().includes(q) || c.keys.includes(q));
+  }
+  renderSlash() {
+    const m = $('#slash-menu');
+    const items = this.slashItems();
+    if (!items.length) { m.hidden = true; return; }
+    this.slash.sel = Math.min(this.slash.sel, items.length - 1);
+    m.innerHTML = `<div class="slash-head">${esc(t('blocks'))}</div>`;
+    items.forEach((c, i) => {
+      const el = h('div', { class: 'mi' + (i === this.slash.sel ? ' focus' : '') }, `${icon(c.ico)}<span>${esc(c.label)}</span>`);
+      el.addEventListener('mousedown', (e) => { e.preventDefault(); this.slash.sel = i; this.pickSlash(); });
+      m.append(el);
+    });
+    m.hidden = false;
+    const r = document.createRange(); r.setStart(this.slash.node, this.slash.offset); r.setEnd(this.slash.node, this.slash.offset + 1);
+    const rect = r.getBoundingClientRect();
+    const x = document.documentElement.dir === 'rtl' ? rect.right - m.offsetWidth : rect.left;
+    m.style.left = Math.max(8, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px';
+    m.style.top = (rect.bottom + 6 + m.offsetHeight > innerHeight ? rect.top - m.offsetHeight - 6 : rect.bottom + 6) + 'px';
+    m.querySelector('.focus')?.scrollIntoView({ block: 'nearest' });
+  }
+  slashKey(e) {
+    const items = this.slashItems();
+    if (e.key === 'ArrowDown') { e.preventDefault(); this.slash.sel = (this.slash.sel + 1) % items.length; this.renderSlash(); return true; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); this.slash.sel = (this.slash.sel - 1 + items.length) % items.length; this.renderSlash(); return true; }
+    if (e.key === 'Enter' || e.key === 'Tab') { if (!items.length) { this.closeSlash(); return false; } e.preventDefault(); this.pickSlash(); return true; }
+    if (e.key === 'Escape') { e.preventDefault(); this.closeSlash(); return true; }
+    return false;
+  }
+  pickSlash() {
+    const c = this.slashItems()[this.slash.sel];
+    const { node, offset } = this.slash;
+    this.closeSlash();
+    if (!c) return;
+    // remove the "/query" text, then apply the block
+    const s = getSelection(), r = document.createRange();
+    r.setStart(node, offset); r.setEnd(node, s.anchorNode === node ? s.anchorOffset : node.nodeValue.length);
+    s.removeAllRanges(); s.addRange(r);
+    document.execCommand('delete');
+    c.run();
+  }
+  closeSlash() { this.slash = null; $('#slash-menu').hidden = true; }
+
+  markdownShortcut(data) {
+    const s = getSelection();
+    if (!s.rangeCount || !s.isCollapsed) return false;
+    const blk = this.blockOf(s.anchorNode);
+    if (!blk || !/^(P|DIV)$/.test(blk.tagName)) return false;
+    const r = document.createRange(); r.selectNodeContents(blk); r.setEnd(s.anchorNode, s.anchorOffset);
+    const before = r.toString().replace(/\u00a0/g, ' ');
+    let act = null;
+    if (data === ' ') {
+      act = { '# ': () => this.formatBlock('h1'), '## ': () => this.formatBlock('h2'), '### ': () => this.formatBlock('h3'),
+        '- ': () => this.exec('insertUnorderedList'), '* ': () => this.exec('insertUnorderedList'), '1. ': () => this.exec('insertOrderedList'),
+        '[] ': () => this.toggleChecklist(), '[ ] ': () => this.toggleChecklist(), '> ': () => this.formatBlock('blockquote'),
+        '```': null }[before] || null;
+    } else if (data === '-' && before === '---') act = () => this.insertDivider();
+    else if (data === '`' && before === '```') act = () => this.insertCode();
+    if (!act) return false;
+    s.removeAllRanges(); s.addRange(r);
+    document.execCommand('delete');
+    act();
+    return true;
+  }
+  insertTable(rows = 3, cols = 3) {
+    this.body.focus();
+    const row = '<tr>' + '<td><br></td>'.repeat(cols) + '</tr>';
+    document.execCommand('insertHTML', false, `<table class="tn-table"><tbody>${row.repeat(rows)}</tbody></table><p><br></p>`);
+    const after = this.blockOf(getSelection().anchorNode);
+    const tbl = after && after.previousElementSibling && after.previousElementSibling.tagName === 'TABLE' ? after.previousElementSibling : null;
+    this.normalize(true);
+    if (tbl) this.placeCaret(tbl.querySelector('td'));
+    this.touch();
+  }
+  insertCallout() {
+    this.formatBlock('blockquote');
+    const b = this.blockOf(getSelection().anchorNode);
+    if (b && b.tagName === 'BLOCKQUOTE') { b.classList.add('callout'); b.dataset.icon = b.dataset.icon || '💡'; }
+    this.touch();
+  }
+  insertDivider() {
+    this.body.focus();
+    document.execCommand('insertHTML', false, '<hr><p><br></p>');
+    this.normalize(true); this.touch();
+  }
+  insertCode() {
+    this.formatBlock('pre');
+    const b = this.blockOf(getSelection().anchorNode);
+    if (b && b.tagName === 'PRE') { b.dataset.dir = 'ltr'; b.setAttribute('dir', 'ltr'); }
+    this.touch();
+  }
+  cellOf(node) { const n = node && (node.nodeType === 1 ? node : node.parentElement); const c = n && n.closest('td,th'); return c && this.body.contains(c) ? c : null; }
+  tableTab(back) {
+    const cell = this.cellOf(getSelection().anchorNode);
+    const cells = Array.from(cell.closest('table').querySelectorAll('td,th'));
+    let i = cells.indexOf(cell) + (back ? -1 : 1);
+    if (i >= cells.length) { this.tableOp('rowBelow'); return; }
+    if (i < 0) i = 0;
+    this.placeCaret(cells[i], true);
+  }
+  tableOp(op) {
+    const cell = this.cellOf(getSelection().anchorNode);
+    if (!cell) return;
+    const tr = cell.parentNode, table = tr.closest('table');
+    const col = Array.from(tr.children).indexOf(cell);
+    const newCell = () => h('td', {}, '<br>');
+    if (op === 'rowAbove' || op === 'rowBelow') {
+      const nr = h('tr'); for (let i = 0; i < tr.children.length; i++) nr.append(newCell());
+      op === 'rowAbove' ? tr.before(nr) : tr.after(nr);
+      this.placeCaret(nr.children[Math.min(col, nr.children.length - 1)]);
+    } else if (op === 'colLeft' || op === 'colRight') {
+      const rtl = (table.getAttribute('dir') || getComputedStyle(table).direction) === 'rtl';
+      const before = (op === 'colLeft') !== rtl;
+      table.querySelectorAll('tr').forEach(r => { const c = r.children[col]; const n = newCell(); if (!c) r.append(n); else before ? c.before(n) : c.after(n); });
+    } else if (op === 'delRow') {
+      if (table.querySelectorAll('tr').length <= 1) return this.tableOp('delTable');
+      const next = tr.nextElementSibling || tr.previousElementSibling; tr.remove(); this.placeCaret(next.children[Math.min(col, next.children.length - 1)]);
+    } else if (op === 'delCol') {
+      if (tr.children.length <= 1) return this.tableOp('delTable');
+      table.querySelectorAll('tr').forEach(r => r.children[col] && r.children[col].remove());
+      this.placeCaret(tr.children[Math.min(col, tr.children.length - 1)]);
+    } else if (op === 'delTable') {
+      const p = h('p', {}, '<br>'); table.replaceWith(p); this.placeCaret(p);
+    } else if (op === 'header') {
+      table.classList.toggle('no-header');
+    }
+    this.normalize(true); this.touch();
+  }
+  tableMenuItems() {
+    if (!this.cellOf(getSelection().anchorNode)) return [];
+    const T = (op) => () => this.tableOp(op);
+    return ['-',
+      { label: t('rowAbove'), icon: 'table', action: T('rowAbove') }, { label: t('rowBelow'), action: T('rowBelow') },
+      { label: t('colLeft'), action: T('colLeft') }, { label: t('colRight'), action: T('colRight') },
+      { label: t('headerRow'), action: T('header') },
+      { label: t('delRow'), action: T('delRow') }, { label: t('delCol'), action: T('delCol') },
+      { label: t('delTable'), icon: 'delete', danger: true, action: T('delTable') }];
   }
 
   // ---------- images ----------
@@ -399,11 +635,21 @@ class NoteEditor {
   }
   plainText() {
     // works even while the editor is hidden (innerText would lose line breaks)
-    return this.allBlocks().map(b => {
-      const pre = b.tagName === 'LI' ? (b.parentNode.classList.contains('checklist') ? (b.dataset.checked === 'true' ? '☑ ' : '☐ ') : (b.parentNode.tagName === 'OL' ? (Array.from(b.parentNode.children).indexOf(b) + 1) + '. ' : '• ')) : '';
-      const c = b.cloneNode(true); c.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
-      return pre + c.textContent.replace(/\n$/, '');
-    }).join('\n');
+    const txt = (el) => { const c = el.cloneNode(true); c.querySelectorAll('br').forEach(x => x.replaceWith('\n')); return c.textContent.replace(/\n$/, ''); };
+    const out = [];
+    for (const ch of this.body.children) {
+      if (/^(UL|OL)$/.test(ch.tagName)) {
+        ch.querySelectorAll('li').forEach((li, i) => {
+          const list = li.parentNode;
+          const pre = list.classList.contains('checklist') ? (li.dataset.checked === 'true' ? '☑ ' : '☐ ') : (list.tagName === 'OL' ? (Array.from(list.children).indexOf(li) + 1) + '. ' : '• ');
+          out.push(pre + txt(li));
+        });
+      } else if (ch.tagName === 'TABLE') {
+        ch.querySelectorAll('tr').forEach(tr => out.push(Array.from(tr.children).map(td => txt(td).replace(/\n/g, ' ')).join(' | ')));
+      } else if (ch.tagName === 'HR') out.push('———');
+      else out.push((ch.classList.contains('callout') ? (ch.dataset.icon || '💡') + ' ' : '') + txt(ch));
+    }
+    return out.join('\n');
   }
   save() {
     if (!this.note) return Promise.resolve();

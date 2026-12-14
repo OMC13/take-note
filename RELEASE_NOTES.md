@@ -1,12 +1,13 @@
-## TakeNote 1.0.0 — first release 🎉
+## TakeNote 1.1.0 — Notion-style blocks, icons and covers ✨
 
-A Windows 11-style notepad that finally handles Arabic properly.
+### New
+- **Type `/` for blocks**: headings, checklist, bulleted and numbered lists, **tables**, quote, **callout**, **divider**, **code**, image and sketch.
+- **Tables**: Tab moves to the next cell (and adds a row at the end), right-click to add or delete rows and columns, header row on/off. Every cell gets its own direction, so Arabic and English cells sit side by side correctly.
+- **Markdown shortcuts** while typing: `# ` `## ` `### ` headings, `- ` bullets, `1. ` numbers, `[] ` checklist, `> ` quote, `---` divider, ` ``` ` code.
+- **Note icons and covers**: give any note an emoji icon and a cover (your own image or a gradient). They show in the editor and on the cards.
+- **Folder icons**: right-click a folder → *Change icon*.
+- **All notes** can show **Notes**, **Folders** or **Both** (folders as cards, notes below).
+- New app icon and new `.tnote` / `.txt` file icons, sharper at small sizes.
 
-### ✨ Highlights
-- **Per-paragraph direction**: every paragraph becomes RTL or LTR from its first letter, so Arabic and English live side by side without scrambled punctuation. Force a direction with **Ctrl + Right Shift / Ctrl + Left Shift**.
-- **Fonts**: family, weight (Thin → Black) and size, with a built-in Arabic font.
-- **Notes**: images, a quick sketch pad, checklists, headings, colors and highlights.
-- **Organize**: folders, grid / list view, pinned notes, colors, search and a recycle bin.
-- **Like Notepad**: tabs, open/save `.txt` files, find & replace, zoom.
-- **Never lose anything**: autosave, and your tabs come back exactly as you left them.
-- Light / dark theme, English and العربية interface, in-app updates.
+### Fixed
+- Switching between grid and list view (and sorting) needed two clicks.

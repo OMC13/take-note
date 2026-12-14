@@ -17,7 +17,7 @@ contextBridge.exposeInMainWorld('tn', {
     deleteForever: inv('notes:delete-forever'), emptyTrash: inv('notes:empty-trash'), path: inv('notes:path'),
     exportTxt: inv('notes:export-txt')
   },
-  folders: { list: inv('folders:list'), create: inv('folders:create'), rename: inv('folders:rename'), remove: inv('folders:delete') },
+  folders: { list: inv('folders:list'), create: inv('folders:create'), rename: inv('folders:rename'), remove: inv('folders:delete'), setMeta: inv('folders:set-meta') },
   assets: { saveData: inv('assets:save-data'), saveFile: inv('assets:save-file') },
   pickImages: inv('dialog:pick-images'),
   pickDir: inv('dialog:pick-dir'),

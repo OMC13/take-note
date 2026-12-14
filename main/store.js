@@ -25,6 +25,7 @@ const DEFAULTS = {
   wordWrap: true,
   newTabType: 'note',
   libraryView: 'grid',
+  libraryShow: 'both',
   librarySort: 'updated',
   restoreSession: true,
   showStatusBar: true,
@@ -89,6 +90,17 @@ async function saveSession(data) {
 }
 
 // ---------- folders ----------
+function folderMetaPath() { return path.join(metaDir(), 'folders.json'); }
+function readFolderMeta() { try { return JSON.parse(fs.readFileSync(folderMetaPath(), 'utf8')); } catch { return {}; } }
+async function writeFolderMeta(m) { await writeAtomic(folderMetaPath(), JSON.stringify(m, null, 1)); }
+async function setFolderMeta(name, meta) {
+  const m = readFolderMeta();
+  m[name] = { ...(m[name] || {}), ...meta };
+  for (const k of Object.keys(m[name])) if (m[name][k] === '' || m[name][k] == null) delete m[name][k];
+  if (!Object.keys(m[name]).length) delete m[name];
+  await writeFolderMeta(m);
+  return m;
+}
 async function listFolders() {
   const out = [];
   const ents = await fsp.readdir(root(), { withFileTypes: true });
@@ -108,6 +120,8 @@ async function renameFolder(oldName, newName) {
   if (n === oldName) return n;
   if (await exists(path.join(root(), n))) throw new Error('A folder with this name already exists');
   await fsp.rename(path.join(root(), oldName), path.join(root(), n));
+  const m = readFolderMeta();
+  if (m[oldName]) { m[n] = m[oldName]; delete m[oldName]; await writeFolderMeta(m); }
   await listNotes();
   return n;
 }
@@ -121,6 +135,8 @@ async function deleteFolder(name) {
     }
   }
   try { await fsp.rmdir(dir); } catch { /* folder has other files: keep it */ }
+  const m = readFolderMeta();
+  if (m[name]) { delete m[name]; await writeFolderMeta(m); }
   return true;
 }
 
@@ -134,7 +150,7 @@ function metaFrom(n, p) {
   const thumb = (n.html || '').match(/<img[^>]+src="(tnasset:\/\/[^"]+)"/);
   return {
     id: n.id, title: n.title || '', preview: (n.text || '').slice(0, 300),
-    created: n.created, updated: n.updated, pinned: !!n.pinned, color: n.color || '',
+    created: n.created, updated: n.updated, pinned: !!n.pinned, color: n.color || '', icon: n.icon || '', cover: n.cover || '',
     folder: folderOf(p), path: p, thumb: thumb ? thumb[1] : '', hasSketch: /data-sketch/.test(n.html || ''),
     words: (n.text || '').trim() ? (n.text || '').trim().split(/\s+/).length : 0
   };
@@ -210,7 +226,8 @@ async function saveNote(note) {
   const data = {
     version: 1, id: note.id, title: note.title || '', html: note.html || '', text: note.text || '',
     created: note.created || Date.now(), updated: note.updated || Date.now(),
-    pinned: !!note.pinned, color: note.color || '', font: note.font || null
+    pinned: !!note.pinned, color: note.color || '', font: note.font || null,
+    icon: note.icon || '', cover: note.cover || ''
   };
   const target = await uniquePath(dir, safeName(displayTitle(data)), cur);
   await writeAtomic(target, JSON.stringify(data, null, 1));
@@ -239,7 +256,7 @@ async function duplicateNote(id) {
   const src = assetsDir(id), dst = assetsDir(nid);
   if (await exists(src)) await fsp.cp(src, dst, { recursive: true });
   const html = (n.html || '').split(`tnasset://${id}/`).join(`tnasset://${nid}/`);
-  const copy = { ...n, id: nid, html, title: (n.title || displayTitle(n)) + ' (copy)', created: Date.now(), updated: Date.now(), pinned: false };
+  const copy = { ...n, id: nid, html, cover: (n.cover || '').split(`tnasset://${id}/`).join(`tnasset://${nid}/`), title: (n.title || displayTitle(n)) + ' (copy)', created: Date.now(), updated: Date.now(), pinned: false };
   await saveNote(copy);
   return nid;
 }
@@ -350,7 +367,8 @@ async function changeNotesDir(dir, moveExisting) {
 module.exports = {
   init, getSettings, setSettings, loadSession, saveSession,
   listFolders, createFolder, renameFolder, deleteFolder,
-  listNotes: async () => ({ notes: await listNotes(), trash: await listTrash(), folders: await listFolders(), root: root() }),
+  listNotes: async () => ({ notes: await listNotes(), trash: await listTrash(), folders: await listFolders(), folderMeta: readFolderMeta(), root: root() }),
+  setFolderMeta,
   readNote, saveNote, createNote, moveNote, duplicateNote, trashNote, restoreNote, deleteForever, emptyTrash,
   notePath: pathOf, saveAssetData, saveAssetFile, assetPath, changeNotesDir
 };

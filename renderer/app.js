@@ -467,7 +467,8 @@ const App = {
       '-',
       { label: t('dirAuto'), check: ed?.currentDirMode() === 'auto', action: () => ed?.setDir('auto') },
       { label: t('dirRtl'), check: ed?.currentDirMode() === 'rtl', action: () => ed?.setDir('rtl') },
-      { label: t('dirLtr'), check: ed?.currentDirMode() === 'ltr', action: () => ed?.setDir('ltr') }
+      { label: t('dirLtr'), check: ed?.currentDirMode() === 'ltr', action: () => ed?.setDir('ltr') },
+      ...(ed instanceof NoteEditor ? ed.tableMenuItems() : [])
     ], x, y, anchor);
   },
   viewMenu(anchor) {
@@ -479,8 +480,8 @@ const App = {
       { label: t('statusBar'), check: this.settings.showStatusBar !== false, action: () => this.setSettings({ showStatusBar: this.settings.showStatusBar === false }) },
       { label: t('wordWrap'), check: this.settings.wordWrap !== false, action: () => this.setSettings({ wordWrap: this.settings.wordWrap === false }) },
       '-',
-      { label: t('gridView'), check: this.settings.libraryView !== 'list', action: () => { this.setSettings({ libraryView: 'grid' }); Library.render(); } },
-      { label: t('listView'), check: this.settings.libraryView === 'list', action: () => { this.setSettings({ libraryView: 'list' }); Library.render(); } }
+      { label: t('gridView'), check: this.settings.libraryView !== 'list', action: async () => { await this.setSettings({ libraryView: 'grid' }); Library.render(); } },
+      { label: t('listView'), check: this.settings.libraryView === 'list', action: async () => { await this.setSettings({ libraryView: 'list' }); Library.render(); } }
     ], 0, 0, anchor);
   },
   insertDate() {

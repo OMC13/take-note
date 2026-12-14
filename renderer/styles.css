@@ -415,3 +415,63 @@ html[dir="rtl"] #findbar { right: auto; left: 24px; }
 .support-star { width: 100%; height: 40px; justify-content: center; margin-top: 8px; }
 .support-thanks { font-size: 11.5px; color: var(--text-3); margin-top: 14px; }
 @media (max-width: 1100px) { .support-btn span { display: none; } }
+
+/* ---------- Note icon & cover ---------- */
+.n-cover { height: 200px; position: relative; }
+.n-cover[hidden] { display: none; }
+.n-cover .cover-actions { position: absolute; bottom: 12px; inset-inline-end: 16px; display: none; gap: 6px; }
+.n-cover:hover .cover-actions { display: flex; }
+.n-cover .btn { background: rgba(255,255,255,.85); color: #1a1a1a; border-color: transparent; backdrop-filter: blur(8px); }
+.n-head { display: flex; align-items: flex-end; gap: 6px; min-height: 30px; margin-bottom: 4px; }
+.n-icon { font-size: 56px; line-height: 1.1; border: 0; background: transparent; padding: 4px; border-radius: 8px; cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.n-icon:hover { background: var(--subtle-hover); }
+.n-icon[hidden] { display: none; }
+.editor.has-cover .n-icon:not([hidden]) { margin-top: -52px; }
+.n-addbar { display: flex; gap: 4px; opacity: 0; transition: opacity .15s; font-family: var(--font-ui); }
+.editor.note .page:hover .n-addbar, .n-addbar:focus-within { opacity: 1; }
+.add-btn { border: 0; background: transparent; color: var(--text-3); font-size: 13px; height: 28px; padding: 0 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+.add-btn:hover { background: var(--subtle-hover); color: var(--text-2); }
+.add-btn svg { width: 14px; height: 14px; }
+
+.float-panel { position: fixed; z-index: 65; background: var(--layer-2); border: 1px solid var(--stroke); border-radius: 8px; box-shadow: var(--shadow); padding: 10px; display: flex; flex-direction: column; gap: 8px; width: 344px; animation: pop .12s ease-out; }
+.float-panel[hidden] { display: none; }
+.emoji-grid { display: grid; grid-template-columns: repeat(10, 30px); gap: 2px; max-height: 240px; overflow: auto; }
+.emoji { width: 30px; height: 30px; border: 0; background: transparent; border-radius: 6px; font-size: 19px; display: grid; place-items: center; cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.emoji:hover { background: var(--subtle-hover); }
+.cover-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.cover-sw { height: 40px; border-radius: 6px; border: 1px solid var(--stroke); cursor: pointer; }
+.cover-sw:hover { outline: 2px solid var(--accent); }
+
+/* cards with icon / cover */
+.card .c-icon { font-size: 28px; line-height: 1; padding: 12px 14px 0; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.card .c-icon.on-cover { position: absolute; top: 70px; inset-inline-start: 12px; padding: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+.card .c-icon.on-cover + .c-body { padding-top: 22px; }
+.card .c-body.with-icon { padding-top: 6px; }
+.row .r-emoji, .nav-item .n-emoji { font-size: 18px; line-height: 1; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.nav-item .n-emoji { width: 16px; text-align: center; font-size: 15px; }
+
+/* folder cards */
+.grid.folders { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.fcard { position: relative; display: flex; align-items: center; gap: 12px; height: 76px; padding: 0 16px; background: var(--card); border: 1px solid var(--stroke); border-radius: var(--radius); cursor: default; overflow: hidden; transition: box-shadow .12s, border-color .12s; }
+.fcard:hover { box-shadow: var(--shadow); border-color: var(--stroke-strong); }
+.fcard.drop, .row.drop { outline: 2px dashed var(--accent); background: var(--accent-soft); }
+.fcard .f-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--subtle-hover); display: grid; place-items: center; font-size: 22px; flex: none; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.fcard .f-ico svg { width: 22px; height: 22px; color: var(--accent); }
+.fcard .f-main { flex: 1; min-width: 0; }
+.fcard .f-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+.fcard .f-count { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.fcard .f-thumbs { display: flex; flex: none; }
+.fcard .f-thumbs span { width: 26px; height: 34px; border-radius: 4px; margin-inline-start: -10px; border: 2px solid var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.text-seg .cmd { padding: 0 10px; font-size: 12.5px; }
+.text-seg[hidden] { display: none; }
+
+/* ---------- Blocks ---------- */
+.menu.slash { width: 260px; max-height: 340px; overflow: auto; }
+.slash-head { font-size: 11.5px; color: var(--text-3); padding: 6px 10px 4px; font-weight: 600; }
+.n-body table.tn-table { border-collapse: collapse; width: 100%; margin: .6em 0; table-layout: fixed; }
+.n-body table.tn-table td, .n-body table.tn-table th { border: 1px solid var(--stroke-strong); padding: .4em .65em; vertical-align: top; text-align: start; min-width: 60px; }
+.n-body table.tn-table:not(.no-header) tr:first-child td { background: var(--subtle-hover); font-weight: 600; }
+.n-body hr { border: 0; border-top: 1px solid var(--stroke-strong); margin: 1em 0; }
+.n-body blockquote.callout { border: 0; border-radius: 8px; background: var(--subtle-hover); color: var(--text); padding: .7em 1em; padding-inline-start: 2.8em; position: relative; margin: .5em 0; }
+.n-body blockquote.callout::before { content: attr(data-icon); position: absolute; inset-inline-start: .8em; top: .55em; font-size: 1.15em; cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.n-body pre { font-family: 'Cascadia Code', Consolas, 'Courier New', monospace; font-size: .88em; background: var(--subtle-hover); border-radius: 8px; padding: .8em 1em; margin: .5em 0; white-space: pre-wrap; direction: ltr; text-align: left; }

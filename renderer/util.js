@@ -42,7 +42,7 @@ function fmtDate(ts, withTime = true) {
 }
 
 // ---- Sanitizer for pasted HTML ----
-const ALLOWED = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'A', 'SPAN', 'IMG', 'PRE', 'CODE', 'SUB', 'SUP', 'MARK', 'FONT']);
+const ALLOWED = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'A', 'SPAN', 'IMG', 'PRE', 'CODE', 'SUB', 'SUP', 'MARK', 'FONT', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'HR']);
 const DROP = new Set(['SCRIPT', 'STYLE', 'META', 'LINK', 'TITLE', 'HEAD', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'NOSCRIPT', 'TEMPLATE', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'FORM']);
 function sanitizeHtml(html, keepNoteAssets = true) {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
@@ -59,7 +59,6 @@ function sanitizeHtml(html, keepNoteAssets = true) {
       if (DROP.has(tag)) { ch.remove(); continue; }
       walk(ch);
       if (tag === 'H4') { const n = doc.createElement('h3'); n.append(...ch.childNodes); ch.replaceWith(n); continue; }
-      if (tag === 'TABLE' || tag === 'TR') { const n = doc.createElement('p'); n.append(...ch.childNodes); ch.replaceWith(n); continue; }
       if (!ALLOWED.has(tag)) { ch.replaceWith(...ch.childNodes); continue; }
       const keep = {};
       if (tag === 'A' && /^https?:|^mailto:/i.test(ch.getAttribute('href') || '')) keep.href = ch.getAttribute('href');
@@ -73,6 +72,8 @@ function sanitizeHtml(html, keepNoteAssets = true) {
       }
       if (tag === 'LI' && ch.dataset.checked) keep['data-checked'] = ch.dataset.checked;
       if (tag === 'UL' && ch.classList.contains('checklist')) keep.class = 'checklist';
+      if (tag === 'TABLE') keep.class = 'tn-table';
+      if (tag === 'BLOCKQUOTE' && ch.classList.contains('callout')) { keep.class = 'callout'; keep['data-icon'] = ch.dataset.icon || '💡'; }
       if (ch.dataset && ch.dataset.dir) keep['data-dir'] = ch.dataset.dir;
       // keep simple inline styling
       if (tag === 'SPAN' || tag === 'FONT') {
@@ -188,3 +189,53 @@ function toast(text, actionLabel, action, ms = 4000) {
   });
   document.addEventListener('mousedown', () => { clearTimeout(tm); $('#tooltip').hidden = true; });
 })();
+
+// ---- Icons (emoji) & covers ----
+const EMOJIS = ('📝 📒 📓 📔 📕 📗 📘 📙 📚 📖 🗒️ 🗂️ 📁 📂 📌 📍 📎 🖇️ ✏️ 🖊️ 🖌️ 🎨 🖼️ 🎬 🎥 🎞️ 📷 🎵 🎧 🎤 🎮 🕹️ 💡 🔥 ⭐ ✨ ⚡ 💎 🚀 🎯 🏆 🎁 🎉 ❤️ 💜 💙 💚 💛 🧡 🤍 ✅ ☑️ ❗ ❓ ⚠️ 🔒 🔑 🧠 💼 💰 💳 🧾 📈 📊 🗓️ ⏰ ⌛ 🏠 🏢 🕌 ✈️ 🚗 🌍 🌙 ☀️ 🌱 🌸 🍕 ☕ 🍰 🛒 🎓 🏋️ ⚽ 🐈 🐶 👤 👥 💬 📞 ✉️ 💻 📱 ⚙️ 🔧 🧪 🧩 🇹🇳').split(' ');
+const COVERS = [
+  'linear-gradient(135deg,#26307A,#121842)', 'linear-gradient(135deg,#FF8A65,#FF4F7B)', 'linear-gradient(135deg,#7B5CFF,#19B8FF)',
+  'linear-gradient(135deg,#00C6A7,#1E4D92)', 'linear-gradient(135deg,#F7B733,#FC4A1A)', 'linear-gradient(135deg,#C9D6FF,#E2E2E2)',
+  'linear-gradient(135deg,#0F2027,#2C5364)', 'linear-gradient(135deg,#FBD3E9,#BB377D)', 'linear-gradient(135deg,#a8e063,#56ab2f)',
+  'linear-gradient(135deg,#ece9e6,#ffffff)'
+];
+function coverCss(cover) {
+  if (!cover) return '';
+  const m = /^gradient:(\d+)$/.exec(cover);
+  if (m) return COVERS[+m[1]] || COVERS[0];
+  return `url("${cover}") center/cover no-repeat`;
+}
+function showFloat(panel, anchor, x, y) {
+  panel.hidden = false;
+  if (anchor) { const r = anchor.getBoundingClientRect(); x = r.left; y = r.bottom + 6; }
+  panel.style.left = Math.max(8, Math.min(x, innerWidth - panel.offsetWidth - 8)) + 'px';
+  panel.style.top = Math.max(8, Math.min(y, innerHeight - panel.offsetHeight - 8)) + 'px';
+  const off = (e) => { if (!panel.contains(e.target)) close(); };
+  const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => { panel.hidden = true; document.removeEventListener('mousedown', off, true); document.removeEventListener('keydown', key, true); };
+  setTimeout(() => { document.addEventListener('mousedown', off, true); document.addEventListener('keydown', key, true); }, 0);
+  return close;
+}
+function showEmojiPicker(anchor, onPick, x = 0, y = 0) {
+  const p = $('#emoji-panel');
+  p.innerHTML = '';
+  const grid = h('div', { class: 'emoji-grid' });
+  let close;
+  EMOJIS.forEach(em => { const b = h('button', { class: 'emoji' }, em); b.addEventListener('mousedown', e => e.preventDefault()); b.onclick = () => { close(); onPick(em); }; grid.append(b); });
+  const rm = h('button', { class: 'btn small' }, esc(t('removeIcon')));
+  rm.onclick = () => { close(); onPick(''); };
+  p.append(grid, rm);
+  close = showFloat(p, anchor, x, y);
+}
+function showCoverPicker(anchor, onPick) {
+  const p = $('#emoji-panel');
+  p.innerHTML = '';
+  let close;
+  const up = h('button', { class: 'btn small' }, `${icon('image')}${esc(t('uploadImage'))}`);
+  up.onclick = () => { close(); onPick('upload'); };
+  const grid = h('div', { class: 'cover-grid' });
+  COVERS.forEach((c, i) => { const b = h('button', { class: 'cover-sw', style: `background:${c}` }); b.onclick = () => { close(); onPick('gradient:' + i); }; grid.append(b); });
+  const rm = h('button', { class: 'btn small' }, esc(t('removeCover')));
+  rm.onclick = () => { close(); onPick(''); };
+  p.append(up, grid, rm);
+  close = showFloat(p, anchor);
+}

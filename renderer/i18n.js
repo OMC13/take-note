@@ -1,6 +1,10 @@
 // TakeNote — UI strings (English / Arabic)
 const I18N = {
   en: {
+    addIcon: 'Add icon', addCover: 'Add cover', changeCover: 'Change cover', removeCover: 'Remove cover', removeIcon: 'Remove icon', uploadImage: 'Upload an image', changeIcon: 'Change icon',
+    blocks: 'Blocks', blkText: 'Text', blkH1: 'Heading 1', blkH2: 'Heading 2', blkH3: 'Heading 3', blkTable: 'Table', blkQuote: 'Quote', blkCallout: 'Callout', blkDivider: 'Divider', blkCode: 'Code',
+    rowAbove: 'Insert row above', rowBelow: 'Insert row below', colLeft: 'Insert column left', colRight: 'Insert column right', headerRow: 'Header row on/off', delRow: 'Delete row', delCol: 'Delete column', delTable: 'Delete table',
+    showNotes: 'Notes', showFolders: 'Folders', showBoth: 'Both', itemsCount: '{0} notes', itemsCount1: '1 note',
     notes: 'Notes', allNotes: 'All notes', pinned: 'Pinned', folders: 'Folders', trash: 'Recycle bin', others: 'Others',
     newNote: 'New note', newNoteTip: 'New note (Ctrl+N)', newTextTab: 'New text file', openFile: 'Open…', save: 'Save', saveAs: 'Save as…',
     exportTxt: 'Export as .txt', closeTab: 'Close tab', closeOthers: 'Close other tabs', settings: 'Settings', exit: 'Exit',
@@ -16,7 +20,7 @@ const I18N = {
     restore: 'Restore', deleteForever: 'Delete forever', emptyTrash: 'Empty recycle bin', showInExplorer: 'Show in File Explorer',
     sortUpdated: 'Date modified', sortCreated: 'Date created', sortTitle: 'Title',
     emptyTitle: 'No notes here yet', emptyText: 'Create a note with the button above or press Ctrl+N.', trashEmpty: 'The recycle bin is empty',
-    noResults: 'No matching notes', untitled: 'Untitled', titlePh: 'Title', bodyPh: 'Start writing…',
+    noResults: 'No matching notes', untitled: 'Untitled', titlePh: 'Title', bodyPh: 'Start writing, or type / for blocks…',
     words: 'words', chars: 'characters', saved: 'Saved', saving: 'Saving…', ln: 'Ln', col: 'Col',
     edited: 'Edited', created: 'Created', inFolder: 'Folder',
     pen: 'Pen', marker: 'Highlighter', eraser: 'Eraser', clear: 'Clear', bgNone: 'No background', bgWhite: 'White', bgGrid: 'Grid paper',
@@ -46,6 +50,10 @@ const I18N = {
     updateNow: 'Update', downloadingUpdate: 'Downloading update… {0}%', installingUpdate: 'Installing the update…', updateError: 'Update failed: {0}'
   },
   ar: {
+    addIcon: 'إضافة أيقونة', addCover: 'إضافة غلاف', changeCover: 'تغيير الغلاف', removeCover: 'إزالة الغلاف', removeIcon: 'إزالة الأيقونة', uploadImage: 'رفع صورة', changeIcon: 'تغيير الأيقونة',
+    blocks: 'العناصر', blkText: 'نص', blkH1: 'عنوان 1', blkH2: 'عنوان 2', blkH3: 'عنوان 3', blkTable: 'جدول', blkQuote: 'اقتباس', blkCallout: 'ملاحظة بارزة', blkDivider: 'خط فاصل', blkCode: 'كود',
+    rowAbove: 'إدراج صف فوق', rowBelow: 'إدراج صف تحت', colLeft: 'إدراج عمود يسارًا', colRight: 'إدراج عمود يمينًا', headerRow: 'صف العناوين تشغيل/إيقاف', delRow: 'حذف الصف', delCol: 'حذف العمود', delTable: 'حذف الجدول',
+    showNotes: 'الملاحظات', showFolders: 'المجلدات', showBoth: 'الكل', itemsCount: '{0} ملاحظات', itemsCount1: 'ملاحظة واحدة',
     notes: 'الملاحظات', allNotes: 'كل الملاحظات', pinned: 'المثبتة', folders: 'المجلدات', trash: 'سلة المحذوفات', others: 'أخرى',
     newNote: 'ملاحظة جديدة', newNoteTip: 'ملاحظة جديدة (Ctrl+N)', newTextTab: 'ملف نصي جديد', openFile: 'فتح…', save: 'حفظ', saveAs: 'حفظ باسم…',
     exportTxt: 'تصدير كملف ‎.txt', closeTab: 'إغلاق التبويب', closeOthers: 'إغلاق التبويبات الأخرى', settings: 'الإعدادات', exit: 'خروج',
@@ -61,7 +69,7 @@ const I18N = {
     restore: 'استعادة', deleteForever: 'حذف نهائي', emptyTrash: 'إفراغ السلة', showInExplorer: 'إظهار في مستكشف الملفات',
     sortUpdated: 'تاريخ التعديل', sortCreated: 'تاريخ الإنشاء', sortTitle: 'العنوان',
     emptyTitle: 'لا توجد ملاحظات هنا بعد', emptyText: 'أنشئ ملاحظة بالزر أعلاه أو اضغط Ctrl+N.', trashEmpty: 'سلة المحذوفات فارغة',
-    noResults: 'لا توجد نتائج', untitled: 'بدون عنوان', titlePh: 'العنوان', bodyPh: 'ابدأ الكتابة…',
+    noResults: 'لا توجد نتائج', untitled: 'بدون عنوان', titlePh: 'العنوان', bodyPh: 'ابدأ الكتابة، أو اكتب / لإدراج عنصر…',
     words: 'كلمة', chars: 'حرف', saved: 'تم الحفظ', saving: 'جارٍ الحفظ…', ln: 'سطر', col: 'عمود',
     edited: 'آخر تعديل', created: 'أُنشئت', inFolder: 'المجلد',
     pen: 'قلم', marker: 'قلم تظليل', eraser: 'ممحاة', clear: 'مسح الكل', bgNone: 'بدون خلفية', bgWhite: 'أبيض', bgGrid: 'ورق مربعات',

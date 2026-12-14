@@ -12,11 +12,12 @@ const Library = {
     $('#lib-search').addEventListener('input', debounce((e) => { this.query = e.target.value.trim(); this.render(); }, 120));
     $('#btn-new-note').onclick = () => app.newNote(this.filter.type === 'folder' ? this.filter.folder : '');
     $('#btn-open-dir').onclick = () => tn.openPathExternal(this.data.root);
-    $$('#view-seg .cmd').forEach(b => b.onclick = () => { app.setSettings({ libraryView: b.dataset.view }); this.render(); });
+    $$('#view-seg .cmd').forEach(b => b.onclick = async () => { await app.setSettings({ libraryView: b.dataset.view }); this.render(); });
+    $$('#show-seg .cmd').forEach(b => b.onclick = async () => { await app.setSettings({ libraryShow: b.dataset.show }); this.render(); });
     $('#btn-sort').onclick = (e) => showMenu([
-      { label: t('sortUpdated'), check: app.settings.librarySort === 'updated', action: () => { app.setSettings({ librarySort: 'updated' }); this.render(); } },
-      { label: t('sortCreated'), check: app.settings.librarySort === 'created', action: () => { app.setSettings({ librarySort: 'created' }); this.render(); } },
-      { label: t('sortTitle'), check: app.settings.librarySort === 'title', action: () => { app.setSettings({ librarySort: 'title' }); this.render(); } }
+      { label: t('sortUpdated'), check: app.settings.librarySort === 'updated', action: async () => { await app.setSettings({ librarySort: 'updated' }); this.render(); } },
+      { label: t('sortCreated'), check: app.settings.librarySort === 'created', action: async () => { await app.setSettings({ librarySort: 'created' }); this.render(); } },
+      { label: t('sortTitle'), check: app.settings.librarySort === 'title', action: async () => { await app.setSettings({ librarySort: 'title' }); this.render(); } }
     ], 0, 0, e.currentTarget);
     $('#lib-list').addEventListener('contextmenu', (e) => {
       if (e.target.closest('.card,.row')) return;
@@ -39,8 +40,9 @@ const Library = {
     nav.innerHTML = '';
     const { notes, trash, folders } = this.data;
     const item = (type, folder, ico, label, count) => {
+      const em = type === 'folder' ? this.folderIcon(folder) : '';
       const el = h('div', { class: 'nav-item' + (this.filter.type === type && (type !== 'folder' || this.filter.folder === folder) ? ' active' : '') },
-        `${icon(ico)}<span class="n-label"><bdi>${esc(label)}</bdi></span><span class="n-count">${count ?? ''}</span>`);
+        `${em ? `<span class="n-emoji">${esc(em)}</span>` : icon(ico)}<span class="n-label"><bdi>${esc(label)}</bdi></span><span class="n-count">${count ?? ''}</span>`);
       el.onclick = () => { this.filter = { type, folder }; this.renderNav(); this.render(); };
       if (type === 'folder' || type === 'all') {
         el.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('text/tn-note')) { e.preventDefault(); el.classList.add('drop'); } });
@@ -56,6 +58,7 @@ const Library = {
         showMenu([
           { label: t('newNote'), icon: 'note_add', action: () => this.app.newNote(folder) },
           { label: t('rename'), icon: 'rename', action: () => this.renameFolder(folder) },
+          { label: t('changeIcon'), icon: 'emoji', action: () => this.pickFolderIcon(folder, e.clientX, e.clientY) },
           { label: t('showInExplorer'), icon: 'folder_open', action: () => tn.openPathExternal(this.data.root + (this.data.root.includes('\\') ? '\\' : '/') + folder) },
           '-',
           { label: t('delete'), icon: 'delete', danger: true, action: () => this.deleteFolder(folder) }
@@ -117,13 +120,24 @@ const Library = {
       btn.onclick = async () => { if (await confirmBox(t('emptyTrashTitle'), t('emptyTrashText'), t('emptyTrash'), true)) { await tn.notes.emptyTrash(); this.refresh(); } };
       bar.append(btn); box.append(bar);
     }
-    if (!list.length) {
+    const showMode = this.filter.type === 'all' && !this.query ? (this.app.settings.libraryShow || 'both') : 'notes';
+    $('#show-seg').hidden = this.filter.type !== 'all';
+    $$('#show-seg .cmd').forEach(b => b.classList.toggle('active', b.dataset.show === (this.app.settings.libraryShow || 'both')));
+    if (!list.length && !(showMode !== 'notes' && this.data.folders.length)) {
       box.append(h('div', { class: 'empty' }, this.query ? `${icon('search')}<h3>${esc(t('noResults'))}</h3>`
         : isTrash ? `${icon('delete')}<h3>${esc(t('trashEmpty'))}</h3>`
         : `${icon('note')}<h3>${esc(t('emptyTitle'))}</h3><div>${esc(t('emptyText'))}</div>`));
       return;
     }
     const groups = [];
+    const show = this.filter.type === 'all' && !this.query ? (this.app.settings.libraryShow || 'both') : 'notes';
+    if (show !== 'notes' && this.data.folders.length) {
+      box.append(h('div', { class: 'lib-section' }, `${icon('folder')}${esc(t('folders'))}`));
+      const fw = h('div', { class: view === 'grid' ? 'grid folders' : 'rows' });
+      this.data.folders.forEach(f => fw.append(this.folderCard(f, view)));
+      box.append(fw);
+    }
+    if (show === 'folders') return;
     if (this.filter.type === 'all' && !this.query) {
       const pins = list.filter(n => n.pinned), rest = list.filter(n => !n.pinned);
       if (pins.length) groups.push({ label: t('pinned'), ico: 'pin', items: pins });
@@ -136,6 +150,39 @@ const Library = {
       g.items.forEach(n => wrap.append(view === 'grid' ? this.card(n) : this.row(n)));
       box.append(wrap);
     }
+  },
+
+  folderIcon(f) { return ((this.data.folderMeta || {})[f] || {}).icon || ''; },
+  async pickFolderIcon(folder, x, y) {
+    showEmojiPicker(null, async (em) => { await tn.folders.setMeta(folder, { icon: em }); this.refresh(); }, x, y);
+  },
+  folderCard(f, view) {
+    const notes = this.data.notes.filter(n => n.folder === f);
+    const em = this.folderIcon(f);
+    const el = h('div', { class: view === 'grid' ? 'fcard' : 'row' });
+    if (view === 'grid') {
+      const thumbs = notes.filter(n => n.cover || n.thumb).slice(0, 3);
+      el.innerHTML = `<div class="f-ico">${em ? esc(em) : icon('folder')}</div><div class="f-main"><div class="f-name" dir="auto">${esc(f)}</div><div class="f-count">${esc(notes.length === 1 ? t('itemsCount1') : t('itemsCount', notes.length))}</div></div>`;
+      if (thumbs.length) { const tw = h('div', { class: 'f-thumbs' }); thumbs.forEach(n => tw.append(h('span', { style: `background:${n.cover ? coverCss(n.cover) : `url("${n.thumb}") center/cover`}` }))); el.append(tw); }
+    } else {
+      el.innerHTML = `<div class="r-ico">${em ? `<span class="r-emoji">${esc(em)}</span>` : icon('folder')}</div><div class="r-main"><div class="r-title" dir="auto">${esc(f)}</div></div><div class="r-meta">${esc(notes.length === 1 ? t('itemsCount1') : t('itemsCount', notes.length))}</div>`;
+    }
+    el.onclick = () => { this.filter = { type: 'folder', folder: f }; this.renderNav(); this.render(); };
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); this.$navMenu(f, e); });
+    el.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('text/tn-note')) { e.preventDefault(); el.classList.add('drop'); } });
+    el.addEventListener('dragleave', () => el.classList.remove('drop'));
+    el.addEventListener('drop', async (e) => { el.classList.remove('drop'); const id = e.dataTransfer.getData('text/tn-note'); if (id) { e.preventDefault(); await this.app.moveNote(id, f); } });
+    return el;
+  },
+  $navMenu(folder, e) {
+    showMenu([
+      { label: t('open'), icon: 'open', action: () => { this.filter = { type: 'folder', folder }; this.renderNav(); this.render(); } },
+      { label: t('newNote'), icon: 'note_add', action: () => this.app.newNote(folder) },
+      { label: t('rename'), icon: 'rename', action: () => this.renameFolder(folder) },
+      { label: t('changeIcon'), icon: 'emoji', action: () => this.pickFolderIcon(folder, e.clientX, e.clientY) },
+      '-',
+      { label: t('delete'), icon: 'delete', danger: true, action: () => this.deleteFolder(folder) }
+    ], e.clientX, e.clientY);
   },
 
   displayTitle(n) {
@@ -162,8 +209,10 @@ const Library = {
   card(n) {
     const el = h('div', { class: 'card' });
     if (n.color) el.append(h('div', { class: 'c-color', style: `background:${n.color}` }));
-    if (n.thumb) el.append(h('div', { class: 'c-thumb' + (n.hasSketch ? ' sketch' : ''), style: `background-image:url("${n.thumb}")` }));
-    const body = h('div', { class: 'c-body' });
+    if (n.cover) el.append(h('div', { class: 'c-thumb', style: `background:${coverCss(n.cover)}` }));
+    else if (n.thumb) el.append(h('div', { class: 'c-thumb' + (n.hasSketch ? ' sketch' : ''), style: `background-image:url("${n.thumb}")` }));
+    if (n.icon) el.append(h('div', { class: 'c-icon' + (n.cover || n.thumb ? ' on-cover' : '') }, esc(n.icon)));
+    const body = h('div', { class: 'c-body' + (n.icon && !(n.cover || n.thumb) ? ' with-icon' : '') });
     body.append(h('div', { class: 'c-title', dir: 'auto' }, esc(this.displayTitle(n))));
     body.append(h('div', { class: 'c-prev' }, this.previewText(n).split('\n').slice(0, 8).map(l => `<div dir="auto">${esc(l) || '&nbsp;'}</div>`).join('')));
     const meta = [];
@@ -179,7 +228,7 @@ const Library = {
   row(n) {
     const el = h('div', { class: 'row' });
     if (n.color) el.append(h('div', { class: 'c-color', style: `background:${n.color}` }));
-    el.append(h('div', { class: 'r-ico', style: n.thumb ? `background-image:url("${n.thumb}")` : '' }, n.thumb ? '' : icon('note')));
+    el.append(h('div', { class: 'r-ico', style: n.icon ? '' : (n.cover ? `background:${coverCss(n.cover)}` : (n.thumb ? `background-image:url("${n.thumb}")` : '')) }, n.icon ? `<span class="r-emoji">${esc(n.icon)}</span>` : (n.cover || n.thumb ? '' : icon('note'))));
     const main = h('div', { class: 'r-main' });
     main.append(h('div', { class: 'r-title', dir: 'auto' }, esc(this.displayTitle(n))));
     main.append(h('div', { class: 'r-prev', dir: 'auto' }, esc(this.previewText(n).replace(/\n/g, '  '))));

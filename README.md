@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/icon.png" width="120" alt="TakeNote logo"></p>
 <h1 align="center">TakeNote</h1>
 <p align="center"><b>A modern Windows 11-style notepad that finally handles Arabic right.</b><br>
-Per-paragraph RTL / LTR · fonts & weights · images · sketch pad · checklists · folders · grid & list views · autosave & session restore.</p>
+Per-paragraph RTL / LTR · Notion-style blocks & tables · icons & covers · images · sketch pad · folders · grid & list views · autosave & session restore.</p>
 
 <p align="center">
   <a href="https://github.com/OMC13/take-note/releases/latest"><img src="https://img.shields.io/github/v/release/OMC13/take-note?label=download&color=4F5BFF" alt="Latest release"></a>
@@ -55,15 +55,24 @@ Any installed font, a **weight from Thin to Black** and any size. A built-in Ara
 ### 🖼️ Images and a quick sketch pad
 Insert images with a button, paste them or drag them in. Need to draw something to remember it? Open the **sketch pad**: pen with pressure, highlighter, eraser, colors, undo/redo and a transparent, white or grid background. Double-click a sketch to edit it again.
 
+### 🧱 Notion-style blocks
+Type **`/`** to insert a heading, checklist, list, **table**, quote, **callout**, divider, code block, image or sketch. Markdown shortcuts work while you type: `# ` headings, `- ` bullets, `1. ` numbers, `[] ` checklist, `> ` quote, `---` divider.
+
+### 📊 Tables
+Tab jumps to the next cell and adds a row at the end; right-click to add or delete rows and columns. Each cell takes its own direction, so Arabic and English cells live side by side.
+
+### 😀 Icons and covers
+Give a note an emoji **icon** and a **cover** (your own photo or a gradient) — they show on the cards in the grid. Folders get icons too.
+
 ### ✅ Lists and checklists
 Bulleted, numbered and **checklists** — tick items with a click, in Arabic or English.
 
 ### 🗂️ Organized like a notes app
-A library of your notes in a **grid or a list**, with search, sorting, **pinned notes**, colors, **folders** (drag a note onto a folder to move it) and a recycle bin.
+A library of your notes in a **grid or a list**, with search, sorting, **pinned notes**, colors, **folders** with icons (drag a note onto a folder to move it) and a recycle bin. *All notes* can show your notes, your folders, or both.
 
 <p align="center">
-  <img src="docs/screenshot-library.png" width="49%" alt="Notes library">
-  <img src="docs/screenshot-support.png" width="49%" alt="Support window">
+  <img src="docs/screenshot-blocks.png" width="49%" alt="Cover, icon, table and callout">
+  <img src="docs/screenshot-library.png" width="49%" alt="Notes library with folders">
 </p>
 
 ### 📝 Still a real notepad
@@ -92,6 +101,7 @@ Mica, light and dark themes, a custom title bar with tabs, Fluent icons, file ic
 | Right-to-left / left-to-right paragraph | Ctrl + Right Shift / Ctrl + Left Shift |
 | Bulleted · numbered · checklist | Ctrl + Shift + 8 · 7 · 9 |
 | Paste as plain text | Ctrl + Shift + V |
+| Insert a block | / |
 | Insert time/date | F5 |
 | Zoom | Ctrl + + / Ctrl + − / Ctrl + 0 |
 
@@ -118,7 +128,7 @@ npm run dist       # → dist/TakeNote-Setup-x.y.z-x64.exe + portable zip
 ```
 main/      Electron main process: window, storage (.tnote files), updater
 renderer/  UI: tabs, note editor (per-paragraph bidi), text editor, library, sketch pad, settings
-build/     icons (.ico for the app, .tnote and .txt files) and the packaging hook
+build/     icons (.ico for the app, .tnote and .txt files; regenerate with gen-icons.py) and the packaging hook
 ```
 
 ## Credits

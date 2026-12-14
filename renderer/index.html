@@ -79,6 +79,11 @@
             <h1 id="lib-title"></h1>
             <div class="lib-tools">
               <label class="search"><svg><use href="#i-search"/></svg><input id="lib-search" type="search" data-i18n-ph="searchNotes" placeholder="Search notes"></label>
+              <div class="seg text-seg" id="show-seg">
+                <button class="cmd" data-show="notes" data-i18n="showNotes">Notes</button>
+                <button class="cmd" data-show="folders" data-i18n="showFolders">Folders</button>
+                <button class="cmd" data-show="both" data-i18n="showBoth">Both</button>
+              </div>
               <button class="cmd icon" id="btn-sort" data-tip="sort"><svg><use href="#i-arrow_sort"/></svg></button>
               <div class="seg" id="view-seg">
                 <button class="cmd icon" data-view="grid" data-tip="gridView"><svg><use href="#i-grid"/></svg></button>
@@ -181,6 +186,8 @@
   <div id="ctxmenu" class="menu" hidden></div>
   <div id="imgbar" class="floatbar" hidden></div>
   <div id="palette" class="floatbar palette" hidden></div>
+  <div id="emoji-panel" class="float-panel" hidden></div>
+  <div id="slash-menu" class="menu slash" hidden></div>
   <div id="toast" hidden></div>
   <div id="tooltip" hidden></div>
   <div id="drop-hint" hidden></div>
