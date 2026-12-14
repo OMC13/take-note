@@ -37,9 +37,13 @@ const I18N = {
     spellcheck: 'Spell check', spellcheckDesc: 'Underline misspelled words', wordWrapDesc: 'Wrap long lines in text files',
     statusBarDesc: 'Show word count, line and column', checkUpdates: 'Check for updates automatically',
     about: 'About', aboutText: 'A Windows 11-style notepad with Arabic & RTL support.', madeBy: 'Created by Omar Chereef',
-    support: 'Support the project', github: 'GitHub repository', checkNow: 'Check for updates', upToDate: 'You have the latest version',
+    support: 'Support', github: 'GitHub repository', checkNow: 'Check for updates', upToDate: 'You have the latest version',
     updateAvailable: 'Update available: v{0}', download: 'Download', updateFailed: 'Could not check for updates',
-    fileChanged: 'Couldn’t open file', builtInFont: 'IBM Plex Sans Arabic (built-in)'
+    fileChanged: 'Couldn’t open file', builtInFont: 'IBM Plex Sans Arabic (built-in)',
+    supportTitle: 'Support TakeNote', supportOnBa9chich: 'Support on Ba9chich', starOnGithub: 'Star on GitHub',
+    supportText: 'Thank you for downloading TakeNote! It’s free and open source, made in my spare time so writing in Arabic and English on Windows finally feels right. If it helps you, a small tip helps me keep improving it and building more free tools.',
+    supportThanks: 'Thank you — even a star or sharing it with a friend helps 💜',
+    updateNow: 'Update', downloadingUpdate: 'Downloading update… {0}%', installingUpdate: 'Installing the update…', updateError: 'Update failed: {0}'
   },
   ar: {
     notes: 'الملاحظات', allNotes: 'كل الملاحظات', pinned: 'المثبتة', folders: 'المجلدات', trash: 'سلة المحذوفات', others: 'أخرى',
@@ -77,9 +81,13 @@ const I18N = {
     spellcheck: 'التدقيق الإملائي', spellcheckDesc: 'وضع خط تحت الكلمات الخاطئة', wordWrapDesc: 'التفاف الأسطر الطويلة في الملفات النصية',
     statusBarDesc: 'عرض عدد الكلمات والسطر والعمود', checkUpdates: 'التحقق من التحديثات تلقائيًا',
     about: 'حول', aboutText: 'مفكرة بأسلوب ويندوز 11 تدعم العربية والكتابة من اليمين لليسار.', madeBy: 'من تطوير Omar Chereef',
-    support: 'ادعم المشروع', github: 'مستودع GitHub', checkNow: 'التحقق من التحديثات', upToDate: 'لديك أحدث إصدار',
+    support: 'الدعم', github: 'مستودع GitHub', checkNow: 'التحقق من التحديثات', upToDate: 'لديك أحدث إصدار',
     updateAvailable: 'تحديث متوفر: v{0}', download: 'تنزيل', updateFailed: 'تعذّر التحقق من التحديثات',
-    fileChanged: 'تعذّر فتح الملف', builtInFont: 'IBM Plex Sans Arabic (مدمج)'
+    fileChanged: 'تعذّر فتح الملف', builtInFont: 'IBM Plex Sans Arabic (مدمج)',
+    supportTitle: 'ادعم TakeNote', supportOnBa9chich: 'ادعم على بقشيش', starOnGithub: 'نجمة على GitHub',
+    supportText: 'شكرًا لأنك حمّلت TakeNote! التطبيق مجاني ومفتوح المصدر، صنعته في وقت فراغي لتصبح الكتابة بالعربية والإنجليزية على ويندوز مريحة أخيرًا. إذا أفادك، فدعمك البسيط يساعدني على تطويره وصنع أدوات مجانية أخرى.',
+    supportThanks: 'شكرًا — حتى نجمة أو مشاركة مع صديق تساعد 💜',
+    updateNow: 'تحديث', downloadingUpdate: 'جارٍ تنزيل التحديث… {0}%', installingUpdate: 'جارٍ تثبيت التحديث…', updateError: 'فشل التحديث: {0}'
   }
 };
 let LANG = 'en';

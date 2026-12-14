@@ -13,7 +13,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis portable --x64",
+    "dist": "electron-builder --win nsis zip --x64 --publish never",
     "dist:dir": "electron-builder --win dir --x64"
   },
   "devDependencies": {
@@ -37,44 +37,45 @@
     ],
     "fileAssociations": [
       {
-        "ext": "txt",
-        "name": "Text Document",
-        "role": "Editor"
-      },
-      {
         "ext": "tnote",
         "name": "TakeNote Note",
+        "description": "TakeNote Note",
         "role": "Editor",
-        "icon": "build/icon.ico"
+        "icon": "tnote.ico"
+      },
+      {
+        "ext": "txt",
+        "name": "Text Document",
+        "description": "Text Document",
+        "role": "Editor",
+        "icon": "txt.ico"
       }
     ],
     "win": {
       "icon": "build/icon.ico",
       "target": [
         "nsis",
-        "portable"
+        "zip"
       ],
-      "signAndEditExecutable": false
+      "signAndEditExecutable": false,
+      "artifactName": "TakeNote-${version}-Windows-x64-portable.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
+      "allowElevation": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "TakeNote",
-      "artifactName": "TakeNote-Setup-${version}.exe"
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "TakeNote",
+      "artifactName": "TakeNote-Setup-${version}-x64.exe",
+      "deleteAppDataOnUninstall": false
     },
-    "portable": {
-      "artifactName": "TakeNote-Portable-${version}.exe"
-    },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "OMC13",
-        "repo": "take-note"
-      }
-    ],
+    "publish": null,
     "afterPack": "build/afterPack.js"
   }
 }

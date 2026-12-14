@@ -240,14 +240,4 @@ h('find:start', (text, opts) => { if (win && text) win.webContents.findInPage(te
 h('find:stop', () => { if (win) win.webContents.stopFindInPage('keepSelection'); });
 
 // updates (GitHub Releases)
-h('update:check', async () => {
-  try {
-    const res = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { 'User-Agent': 'TakeNote', Accept: 'application/vnd.github+json' } });
-    if (!res.ok) return { ok: false, status: res.status };
-    const j = await res.json();
-    const latest = String(j.tag_name || '').replace(/^v/, '');
-    const cmp = (a, b) => { const pa = a.split('.').map(Number), pb = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); } return 0; };
-    const setup = (j.assets || []).find(a => /Setup.*\.exe$/i.test(a.name));
-    return { ok: true, current: app.getVersion(), latest, newer: latest && cmp(latest, app.getVersion()) > 0, url: setup ? setup.browser_download_url : j.html_url, page: j.html_url, notes: j.body || '' };
-  } catch (e) { return { ok: false, error: String(e) }; }
-});
+require('./updater').setup(() => win, () => { closingAllowed = true; }, () => store.getSettings().checkUpdates !== false);

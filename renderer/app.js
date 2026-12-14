@@ -27,8 +27,10 @@ const App = {
     tn.on('before-close', () => this.beforeClose());
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyTheme());
     this.applyChromeSettings();
-    if (this.settings.checkUpdates !== false) setTimeout(() => this.checkUpdates(false), 4000);
+    tn.on('update-available', (info) => this.offerUpdate(info));
+    tn.on('update-progress', (p) => { if (this._updating) $('#toast span').textContent = t('downloadingUpdate', p.pct); });
   },
+  showSupport() { $('#support').hidden = false; },
 
   // ------------------------------------------------ settings / theme / language
   async setSettings(patch) {
@@ -116,6 +118,11 @@ const App = {
     noKeep('#btn-pin', () => { const ed = this.noteEditor(); if (ed) this.setNoteProps(ed.note.id, { pinned: !ed.note.pinned }); });
     $('#btn-find').onclick = () => this.openFind(false);
     $('#btn-settings').onclick = () => this.showSettings();
+    $('#btn-support').onclick = () => this.showSupport();
+    $('#support-close').onclick = () => { $('#support').hidden = true; };
+    $('#support').addEventListener('mousedown', (e) => { if (e.target.id === 'support') $('#support').hidden = true; });
+    $('#support-ba9chich').onclick = () => tn.openExternal(SUPPORT_URL);
+    $('#support-star').onclick = () => tn.openExternal('https://github.com/' + this.info.repo);
     $('#menu-file').onclick = (e) => this.fileMenu(e.currentTarget);
     $('#menu-edit').onclick = (e) => this.editMenu(e.currentTarget);
     $('#menu-view').onclick = (e) => this.viewMenu(e.currentTarget);
@@ -642,10 +649,24 @@ const App = {
 
   // ------------------------------------------------ updates
   async checkUpdates(manual) {
-    const r = await tn.checkUpdate();
-    if (!r.ok) { if (manual) toast(t('updateFailed')); return; }
-    if (r.newer) toast(t('updateAvailable', r.latest), t('download'), () => tn.openExternal(r.url), 12000);
+    const r = await tn.update.check();
+    if (r.error) { if (manual) toast(t('updateFailed')); return; }
+    if (r.available) this.offerUpdate(r);
     else if (manual) toast(t('upToDate'));
+  },
+  offerUpdate(info) {
+    if (this._updating) return;
+    toast(t('updateAvailable', info.version), t('updateNow'), () => this.runUpdate(), 30000);
+  },
+  async runUpdate() {
+    this._updating = true;
+    toast(t('downloadingUpdate', 0), null, null, 10 * 60 * 1000);
+    const d = await tn.update.download();
+    if (d.error) { this._updating = false; toast(t('updateError', d.error)); return; }
+    toast(t('installingUpdate'), null, null, 60000);
+    try { await this.flushAll(); this.saveSessionSoon.cancel(); await this.saveSession(); } catch {}
+    const r = await tn.update.install();
+    if (r.error) { this._updating = false; toast(t('updateError', r.error)); }
   }
 };
 

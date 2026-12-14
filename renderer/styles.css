@@ -214,7 +214,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .card .c-body { padding: 12px 14px; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .card .c-title { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start; }
 .card .c-prev { color: var(--text-2); font-size: 12.5px; line-height: 1.55; overflow: hidden; flex: 1; word-break: break-word; }
-.card .c-prev > div { text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .c-prev > div { text-align: start; }
 .card .c-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-3); }
 .card .c-meta svg { width: 12px; height: 12px; }
 .card .c-pin { position: absolute; top: 8px; inset-inline-end: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: 0 0 0 1px var(--stroke); }
@@ -398,3 +398,20 @@ input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- RTL UI ---------- */
 html[dir="rtl"] #findbar { right: auto; left: 24px; }
+
+/* ---------- Support ---------- */
+.support-btn { color: #e8557a; font-weight: 600; font-size: 13px; padding: 0 10px; }
+.support-btn svg { fill: #e8557a; }
+.support-btn:hover { background: rgba(232,85,122,.1); }
+.support-box { width: 400px; text-align: center; padding: 34px 28px 24px; position: relative; }
+.support-close { position: absolute; top: 8px; inset-inline-end: 8px; }
+.support-heart { width: 64px; height: 64px; border-radius: 22px; margin: 0 auto 16px; display: grid; place-items: center; background: rgba(232,85,122,.12); }
+.support-heart svg { width: 30px; height: 30px; fill: #e8557a; }
+.support-box h2 { font-size: 22px; margin-bottom: 10px; }
+.support-box p { color: var(--text-2); font-size: 13.5px; line-height: 1.65; margin-bottom: 20px; }
+.support-main { width: 100%; height: 44px; justify-content: center; background: #e8557a; color: #fff; border: 0; font-weight: 600; box-shadow: 0 12px 28px -12px #e8557a; }
+.support-main:hover { background: #e8557a; filter: brightness(1.08); }
+.support-main svg { fill: #fff; }
+.support-star { width: 100%; height: 40px; justify-content: center; margin-top: 8px; }
+.support-thanks { font-size: 11.5px; color: var(--text-3); margin-top: 14px; }
+@media (max-width: 1100px) { .support-btn span { display: none; } }

@@ -68,7 +68,7 @@ const SettingsView = {
     box.append(about);
     const links = h('div', { class: 'set-card' });
     const gh = h('a', { class: 'link' }, `${esc(t('github'))}`); gh.onclick = () => tn.openExternal('https://github.com/' + this.app.info.repo);
-    const sp = h('a', { class: 'link' }, `${esc(t('support'))} ♥`); sp.onclick = () => tn.openExternal(SUPPORT_URL);
+    const sp = h('a', { class: 'link' }, `${esc(t('support'))} ♥`); sp.onclick = () => this.app.showSupport();
     links.innerHTML = icon('heart');
     const lt = h('div', { class: 's-text', style: 'display:flex;gap:24px' }); lt.append(gh, sp);
     links.append(lt);

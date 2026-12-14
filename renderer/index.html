@@ -60,6 +60,7 @@
       <div class="cmd-group">
         <button class="cmd icon editor-only" id="btn-find" data-tip="find"><svg><use href="#i-search"/></svg></button>
         <button class="cmd icon note-only" id="btn-pin" data-tip="pin"><svg><use href="#i-pin"/></svg></button>
+        <button class="cmd support-btn" id="btn-support" data-tip="supportTitle"><svg><use href="#i-heart_filled"/></svg><span data-i18n="support">Support</span></button>
         <button class="cmd icon" id="btn-settings" data-tip="settings"><svg><use href="#i-settings"/></svg></button>
       </div>
     </div>
@@ -161,6 +162,19 @@
       <input id="dlg-input" hidden>
       <label id="dlg-check-wrap" hidden><input type="checkbox" id="dlg-check"> <span id="dlg-check-label"></span></label>
       <div class="dialog-actions" id="dlg-actions"></div>
+    </div>
+  </div>
+
+  <!-- Support -->
+  <div id="support" class="overlay" hidden>
+    <div class="dialog-box support-box">
+      <button class="cmd icon support-close" id="support-close"><svg><use href="#i-dismiss"/></svg></button>
+      <div class="support-heart"><svg><use href="#i-heart_filled"/></svg></div>
+      <h2 data-i18n="supportTitle">Support TakeNote</h2>
+      <p data-i18n="supportText"></p>
+      <button class="btn support-main" id="support-ba9chich"><svg><use href="#i-heart_filled"/></svg><span data-i18n="supportOnBa9chich">Support on Ba9chich</span></button>
+      <button class="btn support-star" id="support-star">★ <span data-i18n="starOnGithub">Star on GitHub</span></button>
+      <div class="support-thanks" data-i18n="supportThanks"></div>
     </div>
   </div>
 

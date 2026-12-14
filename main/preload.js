@@ -24,10 +24,10 @@ contextBridge.exposeInMainWorld('tn', {
   changeNotesDir: inv('notesdir:change'),
   file: { openDialog: inv('file:open-dialog'), read: inv('file:read'), write: inv('file:write'), saveDialog: inv('file:save-dialog'), stat: inv('file:stat') },
   find: { start: inv('find:start'), stop: inv('find:stop') },
-  checkUpdate: inv('update:check'),
+  update: { check: inv('update:check'), download: inv('update:download'), install: inv('update:install'), openPage: inv('update:open-page') },
   pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch { return f.path || ''; } },
   on: (ch, fn) => {
-    const ok = ['open-path', 'before-close', 'find-result'];
+    const ok = ['open-path', 'before-close', 'find-result', 'update-available', 'update-progress'];
     if (ok.includes(ch)) ipcRenderer.on(ch, (_e, ...a) => fn(...a));
   }
 });
