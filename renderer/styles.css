@@ -17,7 +17,7 @@
 :root {
   --font-ui: 'Segoe UI Variable Text', 'Segoe UI', 'TN Plex Arabic', system-ui, sans-serif;
   --bg: #f3f3f3;
-  --bg-chrome: transparent;
+  --bg-chrome: var(--bg);
   --layer: #fbfbfb;
   --layer-2: #ffffff;
   --card: #ffffff;
@@ -70,8 +70,6 @@ html.dark {
   --find-cur: rgba(255, 140, 0, .75);
   color-scheme: dark;
 }
-html.mica body { background: transparent; }
-html.mica #app { background: transparent; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -475,3 +473,64 @@ html[dir="rtl"] #findbar { right: auto; left: 24px; }
 .n-body blockquote.callout { border: 0; border-radius: 8px; background: var(--subtle-hover); color: var(--text); padding: .7em 1em; padding-inline-start: 2.8em; position: relative; margin: .5em 0; }
 .n-body blockquote.callout::before { content: attr(data-icon); position: absolute; inset-inline-start: .8em; top: .55em; font-size: 1.15em; cursor: pointer; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
 .n-body pre { font-family: 'Cascadia Code', Consolas, 'Courier New', monospace; font-size: .88em; background: var(--subtle-hover); border-radius: 8px; padding: .8em 1em; margin: .5em 0; white-space: pre-wrap; direction: ltr; text-align: left; }
+
+/* ---------- Paper color ---------- */
+.editor { color: var(--text); }
+.editor.note.papered { background: var(--paper); }
+.paper-light { --text: #1a1a1a; --text-2: #4d4d4d; --text-3: #7a7a7a; --subtle-hover: rgba(0,0,0,.05); --subtle-press: rgba(0,0,0,.08); --stroke: rgba(0,0,0,.09); --stroke-strong: rgba(0,0,0,.16); --accent: #005fb8; --accent-soft: rgba(0,95,184,.1); --sel: rgba(0,95,184,.22); color-scheme: light; }
+.paper-dark { --text: #ffffff; --text-2: #d0d0d0; --text-3: #9a9a9a; --subtle-hover: rgba(255,255,255,.08); --subtle-press: rgba(255,255,255,.12); --stroke: rgba(255,255,255,.1); --stroke-strong: rgba(255,255,255,.18); --accent: #60cdff; --accent-soft: rgba(96,205,255,.14); --sel: rgba(96,205,255,.3); color-scheme: dark; }
+.card.papered { background: var(--paper); color: var(--text); }
+.card.papered .c-meta { color: var(--text-3); }
+.card.papered .c-prev { color: var(--text-2); }
+.fp-title { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.paper-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.paper-sw { height: 38px; border-radius: 8px; border: 1px solid var(--stroke-strong); cursor: pointer; font-weight: 700; color: var(--text-2); background: linear-gradient(135deg, #f3f3f3 50%, #202020 50%); }
+.paper-sw.auto { color: transparent; }
+.paper-sw.on { outline: 2px solid var(--accent); outline-offset: 2px; }
+.paper-custom { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-2); }
+.paper-custom input { width: 40px; height: 28px; border: 0; background: none; cursor: pointer; }
+
+/* ---------- Sidebar groups ---------- */
+.nav-item.indent { padding-inline-start: 30px; }
+.nav-item .chev { width: 16px; height: 16px; display: grid; place-items: center; margin-inline-end: -6px; margin-inline-start: -4px; border-radius: 3px; }
+.nav-item .chev svg { width: 12px; height: 12px; transform: rotate(90deg); transition: transform .12s; }
+.nav-item .chev.closed svg { transform: rotate(0); }
+html[dir="rtl"] .nav-item .chev.closed svg { transform: rotate(180deg); }
+.nav-item .chev:hover { background: var(--subtle-press); }
+.nav-head-btns { display: flex; gap: 2px; }
+
+/* ---------- Selection ---------- */
+.sel-box { position: absolute; top: 8px; inset-inline-start: 8px; width: 22px; height: 22px; border-radius: 6px; background: var(--card); border: 1.5px solid var(--stroke-strong); display: grid; place-items: center; opacity: 0; z-index: 3; cursor: pointer; transition: opacity .12s; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.sel-box svg { width: 14px; height: 14px; opacity: 0; color: #fff; }
+.card:hover .sel-box, .fcard:hover .sel-box, .row:hover .sel-box, #lib-list.selecting .sel-box { opacity: 1; }
+.selected > .sel-box { background: var(--accent); border-color: var(--accent); }
+.selected > .sel-box svg { opacity: 1; color: var(--accent-text); }
+.card.selected, .fcard.selected, .row.selected { outline: 2px solid var(--accent); outline-offset: -1px; }
+.row .sel-box { top: 50%; transform: translateY(-50%); inset-inline-start: auto; inset-inline-end: 10px; }
+.row { padding-inline-end: 44px; }
+#bulk-bar { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 16px; background: var(--layer-2); border: 1px solid var(--stroke); border-radius: 10px; box-shadow: var(--shadow-lg); animation: pop .12s ease-out; white-space: nowrap; }
+#bulk-bar[hidden] { display: none; }
+#bulk-bar .b-count { font-weight: 600; margin-inline-end: 8px; }
+#lib-main { position: relative; }
+#lib-banner { height: 150px; flex: none; }
+#lib-banner[hidden] { display: none; }
+
+/* ---------- Group header & folder covers ---------- */
+.group-head { margin: 14px 0 10px; border-radius: 10px; overflow: hidden; border: 1px solid var(--stroke); background: var(--card); cursor: default; }
+.group-head:hover { border-color: var(--stroke-strong); }
+.group-head .gh-cover { height: 64px; }
+.group-head .gh-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.group-head .gh-ico { font-size: 20px; line-height: 1; display: grid; place-items: center; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.group-head .gh-ico svg { width: 18px; height: 18px; color: var(--accent); }
+.group-head .gh-name { font-weight: 700; font-size: 15px; flex: 1; text-align: start; }
+.group-head .gh-count { font-size: 12px; color: var(--text-3); }
+.fcard { flex-direction: column; align-items: stretch; padding: 0; height: auto; }
+.fcard .f-body { display: flex; align-items: center; gap: 12px; height: 76px; padding: 0 16px; }
+.fcard .f-cover { height: 70px; }
+.fcard.with-cover .f-ico { margin-top: -34px; background: var(--card); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.fcard.with-cover .f-body { align-items: flex-end; padding-bottom: 14px; height: 70px; }
+.grid.folders { align-items: start; }
+.cmd-select { width: 150px; }
+.cmd-select.narrow { width: 100px; }
+@media (max-width: 1400px) { .support-btn span { display: none; } }
+@media (max-width: 1180px) { #cmdbar .cmd-sep { margin: 0 2px; } #sel-font { width: 120px; } }

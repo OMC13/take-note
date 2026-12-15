@@ -239,3 +239,30 @@ function showCoverPicker(anchor, onPick) {
   p.append(up, grid, rm);
   close = showFloat(p, anchor);
 }
+
+// ---- Paper colors ----
+const PAPERS = ['', '#ffffff', '#fdf6e3', '#fff4c2', '#e7f5ff', '#e6fcf5', '#fff0f6', '#f1f3f5', '#2b2b2b', '#1e2a44', '#14213d', '#0b0b0b'];
+function hexToRgb(hx) { const m = /^#?([0-9a-f]{6})$/i.exec(hx || ''); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function paperIsDark(hx) {
+  const c = hexToRgb(hx); if (!c) return false;
+  const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.35;
+}
+function showPaperPicker(anchor, current, onPick) {
+  const p = $('#emoji-panel');
+  p.innerHTML = '';
+  let close;
+  const grid = h('div', { class: 'paper-grid' });
+  PAPERS.forEach(c => {
+    const b = h('button', { class: 'paper-sw' + (c === (current || '') ? ' on' : '') + (c ? '' : ' auto'), style: c ? `background:${c}` : '', title: c || t('paperDefault') }, c ? '' : 'A');
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.onclick = () => { close(); onPick(c); };
+    grid.append(b);
+  });
+  const custom = h('input', { type: 'color', value: current && /^#[0-9a-f]{6}$/i.test(current) ? current : '#ffffff' });
+  custom.addEventListener('change', () => { close(); onPick(custom.value); });
+  const row = h('label', { class: 'paper-custom' }, `<span>${esc(t('customColor'))}</span>`);
+  row.append(custom);
+  p.append(h('div', { class: 'fp-title' }, esc(t('paperColor'))), grid, row);
+  close = showFloat(p, anchor);
+}

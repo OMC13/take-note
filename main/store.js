@@ -93,6 +93,9 @@ async function saveSession(data) {
 function folderMetaPath() { return path.join(metaDir(), 'folders.json'); }
 function readFolderMeta() { try { return JSON.parse(fs.readFileSync(folderMetaPath(), 'utf8')); } catch { return {}; } }
 async function writeFolderMeta(m) { await writeAtomic(folderMetaPath(), JSON.stringify(m, null, 1)); }
+function groupsPath() { return path.join(metaDir(), 'groups.json'); }
+function readGroups() { try { return JSON.parse(fs.readFileSync(groupsPath(), 'utf8')); } catch { return []; } }
+async function saveGroups(groups) { await writeAtomic(groupsPath(), JSON.stringify(groups || [], null, 1)); return groups; }
 async function setFolderMeta(name, meta) {
   const m = readFolderMeta();
   m[name] = { ...(m[name] || {}), ...meta };
@@ -150,7 +153,7 @@ function metaFrom(n, p) {
   const thumb = (n.html || '').match(/<img[^>]+src="(tnasset:\/\/[^"]+)"/);
   return {
     id: n.id, title: n.title || '', preview: (n.text || '').slice(0, 300),
-    created: n.created, updated: n.updated, pinned: !!n.pinned, color: n.color || '', icon: n.icon || '', cover: n.cover || '',
+    created: n.created, updated: n.updated, pinned: !!n.pinned, color: n.color || '', icon: n.icon || '', cover: n.cover || '', paper: n.paper || '',
     folder: folderOf(p), path: p, thumb: thumb ? thumb[1] : '', hasSketch: /data-sketch/.test(n.html || ''),
     words: (n.text || '').trim() ? (n.text || '').trim().split(/\s+/).length : 0
   };
@@ -227,7 +230,7 @@ async function saveNote(note) {
     version: 1, id: note.id, title: note.title || '', html: note.html || '', text: note.text || '',
     created: note.created || Date.now(), updated: note.updated || Date.now(),
     pinned: !!note.pinned, color: note.color || '', font: note.font || null,
-    icon: note.icon || '', cover: note.cover || ''
+    icon: note.icon || '', cover: note.cover || '', paper: note.paper || ''
   };
   const target = await uniquePath(dir, safeName(displayTitle(data)), cur);
   await writeAtomic(target, JSON.stringify(data, null, 1));
@@ -315,6 +318,50 @@ async function emptyTrash() {
   return true;
 }
 
+// ---------- portable .tnote (images embedded) ----------
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp' };
+async function inlineAssets(str) {
+  const re = /tnasset:\/\/([a-z0-9]+)\/([a-z0-9]+\.[a-z0-9]+)/gi;
+  const found = new Set(); let m;
+  while ((m = re.exec(str || ''))) found.add(m[0]);
+  for (const url of found) {
+    const [, nid, file] = /tnasset:\/\/([^/]+)\/(.+)/.exec(url);
+    const p = assetPath(nid, file);
+    try { const b = await fsp.readFile(p); str = str.split(url).join(`data:${MIME[file.split('.').pop().toLowerCase()] || 'image/png'};base64,${b.toString('base64')}`); } catch {}
+  }
+  return str;
+}
+async function exportTnote(id, dest) {
+  const n = await readNote(id);
+  if (!n) throw new Error('Note not found');
+  const out = { version: 1, portable: true, id: n.id, title: n.title, text: n.text, created: n.created, updated: n.updated, color: n.color || '', icon: n.icon || '', paper: n.paper || '', font: n.font || null };
+  out.html = await inlineAssets(n.html || '');
+  out.cover = await inlineAssets(n.cover || '');
+  await fsp.writeFile(dest, JSON.stringify(out));
+  return dest;
+}
+async function extractData(nid, str) {
+  const re = /data:(image\/[a-z+]+);base64,([A-Za-z0-9+/=]+)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(str || ''))) {
+    const url = await saveAssetData(nid, m[0]);
+    out += str.slice(last, m.index) + url; last = m.index + m[0].length;
+  }
+  return out + (str || '').slice(last);
+}
+async function importTnote(file) {
+  const j = JSON.parse(await fsp.readFile(file, 'utf8'));
+  await listNotes();
+  if (j.id && index.has(j.id) && path.resolve(index.get(j.id)) === path.resolve(file)) return j.id;
+  if (j.id && index.has(j.id) && !j.portable) return j.id;
+  const nid = uid();
+  let html = j.html || '', cover = j.cover || '';
+  html = await extractData(nid, html);
+  cover = await extractData(nid, cover);
+  await saveNote({ ...j, id: nid, html, cover, folder: '', created: j.created || Date.now(), updated: Date.now(), pinned: false });
+  return nid;
+}
+
 // ---------- assets ----------
 async function saveAssetData(noteId, dataUrl, ext) {
   const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl);
@@ -367,8 +414,8 @@ async function changeNotesDir(dir, moveExisting) {
 module.exports = {
   init, getSettings, setSettings, loadSession, saveSession,
   listFolders, createFolder, renameFolder, deleteFolder,
-  listNotes: async () => ({ notes: await listNotes(), trash: await listTrash(), folders: await listFolders(), folderMeta: readFolderMeta(), root: root() }),
-  setFolderMeta,
+  listNotes: async () => ({ notes: await listNotes(), trash: await listTrash(), folders: await listFolders(), folderMeta: readFolderMeta(), groups: readGroups(), root: root() }),
+  setFolderMeta, saveGroups, exportTnote, importTnote,
   readNote, saveNote, createNote, moveNote, duplicateNote, trashNote, restoreNote, deleteForever, emptyTrash,
   notePath: pathOf, saveAssetData, saveAssetFile, assetPath, changeNotesDir
 };

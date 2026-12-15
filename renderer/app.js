@@ -15,7 +15,6 @@ const App = {
   async init() {
     this.info = await tn.info();
     this.settings = await tn.settings.get();
-    if (this.info.isWin11) document.documentElement.classList.add('mica');
     this.applyTheme(); this.applyLang();
     Sketch.init(); Library.init(this); SettingsView.init(this);
     this.buildToolbar(); this.bindChrome(); this.bindKeys(); this.bindFind(); this.bindDrop();
@@ -47,7 +46,7 @@ const App = {
     const th = this.settings.theme || 'system';
     const dark = th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', dark);
-    tn.setOverlay(th);
+    tn.setOverlay(dark ? 'dark' : 'light');
   },
   applyLang() {
     LANG = this.settings.uiLanguage === 'ar' ? 'ar' : 'en';
@@ -103,6 +102,7 @@ const App = {
     noKeep('#btn-check', () => this.noteEditor()?.toggleChecklist());
     noKeep('#btn-image', () => this.noteEditor()?.pickImages());
     noKeep('#btn-sketch', () => this.noteEditor()?.openSketch());
+    noKeep('#btn-paper', () => this.noteEditor()?.pickPaper($('#btn-paper')));
     noKeep('#btn-color', (e) => this.colorPalette($('#btn-color'), TEXT_COLORS, (c) => { if (c) { this.textColor = c; $('#color-bar').style.background = c; } this.noteEditor()?.exec('foreColor', c || (document.documentElement.classList.contains('dark') ? '#ffffff' : '#1a1a1a')); }));
     noKeep('#btn-highlight', () => this.colorPalette($('#btn-highlight'), HL_COLORS, (c) => { if (c) { this.hlColor = c; $('#hl-bar').style.background = c; } this.noteEditor()?.exec('hiliteColor', c || 'transparent'); }));
     noKeep('#btn-heading', () => {
@@ -305,7 +305,7 @@ const App = {
   },
   async openPath(p) {
     if (/\.tnote$/i.test(p)) {
-      try { const f = await tn.file.read(p); const j = JSON.parse(f.text); if (j.id) { await Library.refresh(); if (Library.data.notes.some(n => n.id === j.id)) return this.openNote(j.id); } } catch {}
+      try { const id = await tn.notes.importFile(p); await Library.refresh(); if (id) return this.openNote(id); } catch (e) { toast(t('fileChanged') + ': ' + p); return; }
     }
     const norm = (s) => (s || '').toLowerCase();
     const ex = this.tabs.find(x => x.type === 'file' && norm(x.filePath) === norm(p));
@@ -352,19 +352,19 @@ const App = {
   async flushAll() { for (const tb of this.tabs) if (tb.editor) await tb.editor.flush(); },
 
   // ------------------------------------------------ note operations
-  async setNoteProps(id, props) {
+  async setNoteProps(id, props, noRefresh) {
     const tb = this.tabs.find(x => x.type === 'note' && x.noteId === id);
     if (tb) { Object.assign(tb.editor.note, props); await tb.editor.save(); tb.editor.renderMeta(); this.refreshToolbarState(); }
     else { const n = await tn.notes.read(id); if (!n) return; Object.assign(n, props); await tn.notes.save(n); }
     this.libraryDirty = true;
-    if (this.view === 'library') Library.refresh();
+    if (this.view === 'library' && !noRefresh) Library.refresh();
   },
-  async moveNote(id, folder) {
+  async moveNote(id, folder, noRefresh) {
     const tb = this.tabs.find(x => x.type === 'note' && x.noteId === id);
     if (tb) { await tb.editor.flush(); tb.editor.note.folder = folder; await tb.editor.save(); tb.editor.renderMeta(); }
     else await tn.notes.move(id, folder);
     this.libraryDirty = true;
-    if (this.view === 'library') Library.refresh();
+    if (this.view === 'library' && !noRefresh) Library.refresh();
   },
   moveNoteMenu(id, anchor, cb, x = 0, y = 0) {
     const folders = Library.data.folders;
@@ -439,7 +439,9 @@ const App = {
       '-',
       ed instanceof FileEditor ? { label: t('save'), icon: 'save', key: 'Ctrl+S', action: () => ed.save() } : null,
       ed instanceof FileEditor ? { label: t('saveAs'), key: 'Ctrl+Shift+S', action: () => ed.save(true) } : null,
-      ed instanceof NoteEditor ? { label: t('exportTxt'), icon: 'save', key: 'Ctrl+Shift+S', action: () => this.exportNote(ed) } : null,
+      ed instanceof NoteEditor ? { label: t('save'), icon: 'save', key: 'Ctrl+S', action: () => this.saveNoteNow(ed) } : null,
+      ed instanceof NoteEditor ? { label: t('saveTnote'), key: 'Ctrl+Shift+S', action: () => this.exportTnote(ed) } : null,
+      ed instanceof NoteEditor ? { label: t('exportTxt'), action: () => this.exportNote(ed) } : null,
       ed instanceof NoteEditor ? { label: t('showInExplorer'), icon: 'folder_open', action: async () => tn.showItem(await tn.notes.path(ed.note.id)) } : null,
       ed instanceof NoteEditor ? { label: t('delete'), icon: 'delete', danger: true, action: () => this.trashNote(ed.note.id) } : null,
       ed ? '-' : null,
@@ -490,6 +492,12 @@ const App = {
     const d = new Date();
     document.execCommand('insertText', false, d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' ' + d.toLocaleDateString());
   },
+  async saveNoteNow(ed) { ed.scheduleSave.cancel(); await ed.save(); toast(t('savedTo', ed.note.path || '')); },
+  async exportTnote(ed) {
+    await ed.flush();
+    const p = await tn.notes.exportTnote(ed.note.id, ed.displayTitle().replace(/[\\/:*?"<>|]/g, ''));
+    if (p) toast(p);
+  },
   async exportNote(ed) {
     await ed.flush();
     const p = await tn.notes.exportTxt(ed.note.id, (ed.title.value ? ed.title.value + '\n\n' : '') + ed.getText(), ed.displayTitle().replace(/[\\/:*?"<>|]/g, ''));
@@ -506,7 +514,7 @@ const App = {
       else if (c && e.shiftKey && k === 'n') { e.preventDefault(); this.newTextTab(); }
       else if (c && k === 't') { e.preventDefault(); this.settings.newTabType === 'text' ? this.newTextTab() : this.newNote(''); }
       else if (c && k === 'o') { e.preventDefault(); this.openFileDialog(); }
-      else if (c && k === 's') { e.preventDefault(); if (ed instanceof FileEditor) ed.save(e.shiftKey); else if (ed instanceof NoteEditor) { if (e.shiftKey) this.exportNote(ed); else ed.flush(); } }
+      else if (c && k === 's') { e.preventDefault(); if (ed instanceof FileEditor) ed.save(e.shiftKey); else if (ed instanceof NoteEditor) { if (e.shiftKey) this.exportTnote(ed); else this.saveNoteNow(ed); } }
       else if (c && k === 'w') { e.preventDefault(); if (ed) this.closeTab(ed.tab); }
       else if (c && k === 'f') { e.preventDefault(); if (this.view === 'library') $('#lib-search').focus(); else this.openFind(false); }
       else if (c && k === 'h') { e.preventDefault(); this.openFind(true); }

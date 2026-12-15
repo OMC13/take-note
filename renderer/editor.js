@@ -45,8 +45,16 @@ class NoteEditor {
   }
 
   // ---------- icon & cover (Notion-style) ----------
+  applyPaper() {
+    const p = this.note.paper;
+    this.el.classList.remove('papered', 'paper-dark', 'paper-light');
+    if (p) { this.el.style.setProperty('--paper', p); this.el.classList.add('papered', paperIsDark(p) ? 'paper-dark' : 'paper-light'); }
+    else this.el.style.removeProperty('--paper');
+  }
+  pickPaper(anchor) { showPaperPicker(anchor, this.note.paper, (c) => this.setMeta({ paper: c })); }
   renderHeader() {
     const n = this.note;
+    this.applyPaper();
     this.cover.hidden = !n.cover;
     this.el.classList.toggle('has-cover', !!n.cover);
     this.cover.style.background = coverCss(n.cover);
@@ -63,6 +71,7 @@ class NoteEditor {
     this.addBar.innerHTML = '';
     if (!n.icon) { const b = h('button', { class: 'add-btn' }, `☺ ${esc(t('addIcon'))}`); b.onclick = () => showEmojiPicker(b, (em) => this.setMeta({ icon: em })); this.addBar.append(b); }
     if (!n.cover) { const b = h('button', { class: 'add-btn' }, `${icon('image')}${esc(t('addCover'))}`); b.onclick = () => this.pickCover(b); this.addBar.append(b); }
+    { const b = h('button', { class: 'add-btn' }, `${icon('paint_brush')}${esc(t('paperColor'))}`); b.onclick = () => this.pickPaper(b); this.addBar.append(b); }
   }
   pickCover(anchor) {
     showCoverPicker(anchor, async (v) => {

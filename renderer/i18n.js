@@ -1,6 +1,9 @@
 // TakeNote — UI strings (English / Arabic)
 const I18N = {
   en: {
+    newGroup: 'New group', groupName: 'Group name', moveToGroup: 'Move to group', removeFromGroup: 'Remove from group', noGroup: 'No group', deleteGroup: 'Delete group',
+    deleteGroupText: 'The group "{0}" will be removed. Its folders and notes are kept.', select: 'Select', selectedCount: '{0} selected', clearSelection: 'Clear selection',
+    saveTnote: 'Save a copy as .tnote…', savedTo: 'Saved · {0}', paperColor: 'Paper color', paperDefault: 'Theme default', customColor: 'Custom color',
     addIcon: 'Add icon', addCover: 'Add cover', changeCover: 'Change cover', removeCover: 'Remove cover', removeIcon: 'Remove icon', uploadImage: 'Upload an image', changeIcon: 'Change icon',
     blocks: 'Blocks', blkText: 'Text', blkH1: 'Heading 1', blkH2: 'Heading 2', blkH3: 'Heading 3', blkTable: 'Table', blkQuote: 'Quote', blkCallout: 'Callout', blkDivider: 'Divider', blkCode: 'Code',
     rowAbove: 'Insert row above', rowBelow: 'Insert row below', colLeft: 'Insert column left', colRight: 'Insert column right', headerRow: 'Header row on/off', delRow: 'Delete row', delCol: 'Delete column', delTable: 'Delete table',
@@ -50,6 +53,9 @@ const I18N = {
     updateNow: 'Update', downloadingUpdate: 'Downloading update… {0}%', installingUpdate: 'Installing the update…', updateError: 'Update failed: {0}'
   },
   ar: {
+    newGroup: 'مجموعة جديدة', groupName: 'اسم المجموعة', moveToGroup: 'نقل إلى مجموعة', removeFromGroup: 'إزالة من المجموعة', noGroup: 'بدون مجموعة', deleteGroup: 'حذف المجموعة',
+    deleteGroupText: 'سيتم حذف المجموعة "{0}". المجلدات والملاحظات التي فيها تبقى كما هي.', select: 'تحديد', selectedCount: 'تم تحديد {0}', clearSelection: 'إلغاء التحديد',
+    saveTnote: 'حفظ نسخة كملف ‎.tnote…', savedTo: 'تم الحفظ · {0}', paperColor: 'لون الورقة', paperDefault: 'حسب السمة', customColor: 'لون مخصص',
     addIcon: 'إضافة أيقونة', addCover: 'إضافة غلاف', changeCover: 'تغيير الغلاف', removeCover: 'إزالة الغلاف', removeIcon: 'إزالة الأيقونة', uploadImage: 'رفع صورة', changeIcon: 'تغيير الأيقونة',
     blocks: 'العناصر', blkText: 'نص', blkH1: 'عنوان 1', blkH2: 'عنوان 2', blkH3: 'عنوان 3', blkTable: 'جدول', blkQuote: 'اقتباس', blkCallout: 'ملاحظة بارزة', blkDivider: 'خط فاصل', blkCode: 'كود',
     rowAbove: 'إدراج صف فوق', rowBelow: 'إدراج صف تحت', colLeft: 'إدراج عمود يسارًا', colRight: 'إدراج عمود يمينًا', headerRow: 'صف العناوين تشغيل/إيقاف', delRow: 'حذف الصف', delCol: 'حذف العمود', delTable: 'حذف الجدول',

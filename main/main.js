@@ -49,7 +49,7 @@ if (!app.requestSingleInstanceLock()) {
 function overlayFor(theme) {
   const dark = theme === 'dark' || (theme === 'system' && nativeTheme.shouldUseDarkColors);
   return {
-    color: isWin11 ? '#00000000' : (dark ? '#202020' : '#f3f3f3'),
+    color: dark ? '#202020' : '#f3f3f3',
     symbolColor: dark ? '#ffffff' : '#1a1a1a',
     height: 40
   };
@@ -68,8 +68,7 @@ function createWindow() {
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     titleBarStyle: 'hidden',
     titleBarOverlay: overlayFor(s.theme),
-    backgroundMaterial: isWin11 ? 'mica' : undefined,
-    backgroundColor: isWin11 ? '#00000000' : (nativeTheme.shouldUseDarkColors ? '#202020' : '#f3f3f3'),
+    backgroundColor: (s.theme === 'dark' || (s.theme !== 'light' && nativeTheme.shouldUseDarkColors)) ? '#202020' : '#f3f3f3',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -151,12 +150,11 @@ h('settings:set', (patch) => {
   const s = store.setSettings(patch);
   if (patch.theme) {
     nativeTheme.themeSource = patch.theme;
-    if (win && isWin) try { win.setTitleBarOverlay(overlayFor(patch.theme)); } catch {}
   }
   if ('spellcheck' in patch && win) win.webContents.session.setSpellCheckerEnabled(!!patch.spellcheck);
   return s;
 });
-h('theme:overlay', (theme) => { if (win && isWin) try { win.setTitleBarOverlay(overlayFor(theme)); } catch {} });
+h('theme:overlay', (theme) => { if (win && isWin) try { win.setTitleBarOverlay(overlayFor(theme)); win.setBackgroundColor(overlayFor(theme).color); } catch {} });
 
 h('session:load', () => store.loadSession());
 h('session:save', (data) => store.saveSession(data));
@@ -184,6 +182,13 @@ h('folders:create', (name) => store.createFolder(name));
 h('folders:rename', (oldName, newName) => store.renameFolder(oldName, newName));
 h('folders:delete', (name) => store.deleteFolder(name));
 h('folders:set-meta', (name, meta) => store.setFolderMeta(name, meta));
+h('groups:save', (groups) => store.saveGroups(groups));
+h('notes:export-tnote', async (id, title) => {
+  const r = await dialog.showSaveDialog(win, { defaultPath: (title || 'note') + '.tnote', filters: [{ name: 'TakeNote note', extensions: ['tnote'] }] });
+  if (r.canceled) return null;
+  return store.exportTnote(id, r.filePath);
+});
+h('notes:import', (file) => store.importTnote(file));
 
 h('assets:save-data', (noteId, dataUrl, ext) => store.saveAssetData(noteId, dataUrl, ext));
 h('assets:save-file', (noteId, filePath) => store.saveAssetFile(noteId, filePath));

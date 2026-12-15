@@ -1,13 +1,12 @@
-## TakeNote 1.1.0 — Notion-style blocks, icons and covers ✨
+## TakeNote 1.2.0 — groups, multi-select and paper colors 🎨
 
 ### New
-- **Type `/` for blocks**: headings, checklist, bulleted and numbered lists, **tables**, quote, **callout**, **divider**, **code**, image and sketch.
-- **Tables**: Tab moves to the next cell (and adds a row at the end), right-click to add or delete rows and columns, header row on/off. Every cell gets its own direction, so Arabic and English cells sit side by side correctly.
-- **Markdown shortcuts** while typing: `# ` `## ` `### ` headings, `- ` bullets, `1. ` numbers, `[] ` checklist, `> ` quote, `---` divider, ` ``` ` code.
-- **Note icons and covers**: give any note an emoji icon and a cover (your own image or a gradient). They show in the editor and on the cards.
-- **Folder icons**: right-click a folder → *Change icon*.
-- **All notes** can show **Notes**, **Folders** or **Both** (folders as cards, notes below).
-- New app icon and new `.tnote` / `.txt` file icons, sharper at small sizes.
+- **Paper color**: give each note its own paper — white, cream, yellow, blue, green, pink, gray, dark, navy, black or any custom color. Text colors adapt automatically for contrast.
+- **Folder groups**: put folders in groups, each with its own icon and cover. Groups appear in the sidebar (collapsible) and in *All notes*.
+- **Folder covers**: a photo or a gradient on any folder.
+- **Multi-select**: checkboxes on cards, Ctrl/Shift + click, Ctrl + A, then move, pin or delete many notes or folders at once (Delete key works too).
+- **Save**: *File → Save* (Ctrl + S) for notes, and *Save a copy as .tnote* (Ctrl + Shift + S) — a single portable file with its images inside. Opening a `.tnote` from outside imports it.
 
 ### Fixed
-- Switching between grid and list view (and sorting) needed two clicks.
+- The title bar could break after switching between light and dark themes.
+- Right-clicking a folder in *All notes* now shows the same full menu as in the sidebar.

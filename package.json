@@ -1,7 +1,7 @@
 {
   "name": "take-note",
   "productName": "TakeNote",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A modern Windows 11-style notepad with full Arabic/RTL support, folders, images and a quick sketch pad.",
   "main": "main/main.js",
   "author": "Omar Chereef",

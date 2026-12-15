@@ -61,8 +61,11 @@ Type **`/`** to insert a heading, checklist, list, **table**, quote, **callout**
 ### 📊 Tables
 Tab jumps to the next cell and adds a row at the end; right-click to add or delete rows and columns. Each cell takes its own direction, so Arabic and English cells live side by side.
 
-### 😀 Icons and covers
-Give a note an emoji **icon** and a **cover** (your own photo or a gradient) — they show on the cards in the grid. Folders get icons too.
+### 😀 Icons, covers and paper colors
+Give a note an emoji **icon**, a **cover** (your own photo or a gradient) and a **paper color** — white, cream, blue, dark navy or any color you pick. The text color adapts automatically so it always stays readable.
+
+### 🗃️ Folders, groups and multi-select
+Folders get icons and covers. Put several folders in a **group** with its own icon and cover. Select many notes or folders at once (checkbox, Ctrl/Shift + click or Ctrl + A) to move, pin or delete them together.
 
 ### ✅ Lists and checklists
 Bulleted, numbered and **checklists** — tick items with a click, in Arabic or English.
@@ -85,7 +88,7 @@ Everything saves automatically. Close TakeNote and open it again: **your tabs co
 TakeNote checks this repository's releases and shows an **Update** button when a new version is out. One click downloads and installs it, no administrator rights needed. Your notes are kept.
 
 ### 🎨 Made for Windows 11
-Mica, light and dark themes, a custom title bar with tabs, Fluent icons, file icons for `.tnote`, English and العربية interface.
+Light and dark themes, a custom title bar with tabs, Fluent icons, file icons for `.tnote`, English and العربية interface.
 
 ---
 
@@ -95,7 +98,7 @@ Mica, light and dark themes, a custom title bar with tabs, Fluent icons, file ic
 | --- | --- |
 | New note / new text file | Ctrl + N / Ctrl + Shift + N |
 | Open file | Ctrl + O |
-| Save / Save as (export) | Ctrl + S / Ctrl + Shift + S |
+| Save / save a copy as .tnote | Ctrl + S / Ctrl + Shift + S |
 | Close tab · next tab | Ctrl + W · Ctrl + Tab |
 | Find / Replace | Ctrl + F / Ctrl + H |
 | Right-to-left / left-to-right paragraph | Ctrl + Right Shift / Ctrl + Left Shift |

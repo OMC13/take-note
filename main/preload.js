@@ -15,9 +15,10 @@ contextBridge.exposeInMainWorld('tn', {
     list: inv('notes:list'), read: inv('notes:read'), save: inv('notes:save'), create: inv('notes:create'),
     move: inv('notes:move'), duplicate: inv('notes:duplicate'), trash: inv('notes:trash'), restore: inv('notes:restore'),
     deleteForever: inv('notes:delete-forever'), emptyTrash: inv('notes:empty-trash'), path: inv('notes:path'),
-    exportTxt: inv('notes:export-txt')
+    exportTxt: inv('notes:export-txt'), exportTnote: inv('notes:export-tnote'), importFile: inv('notes:import')
   },
   folders: { list: inv('folders:list'), create: inv('folders:create'), rename: inv('folders:rename'), remove: inv('folders:delete'), setMeta: inv('folders:set-meta') },
+  groups: { save: inv('groups:save') },
   assets: { saveData: inv('assets:save-data'), saveFile: inv('assets:save-file') },
   pickImages: inv('dialog:pick-images'),
   pickDir: inv('dialog:pick-dir'),
