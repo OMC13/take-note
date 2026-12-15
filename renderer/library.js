@@ -335,7 +335,8 @@ const Library = {
       bar.append(btn); box.append(bar);
     }
     const isAll = this.filter.type === 'all' && !this.query;
-    const show = isAll ? (this.app.settings.libraryShow || 'both') : this.filter.type === 'group' && !this.query ? 'both' : 'notes';
+    let show = isAll ? (this.app.settings.libraryShow || 'both') : this.filter.type === 'group' && !this.query ? 'both' : 'notes';
+    if (show === 'folders' && !this.data.folders.length && !this.data.groups.length) show = 'both'; // nothing to show: don't hide the notes
     $('#show-seg').hidden = this.filter.type !== 'all';
     $$('#show-seg .cmd').forEach(b => b.classList.toggle('active', b.dataset.show === (this.app.settings.libraryShow || 'both')));
 
@@ -364,6 +365,12 @@ const Library = {
         : `${icon('note')}<h3>${esc(t('emptyTitle'))}</h3><div>${esc(t('emptyText'))}</div>`));
       this.updateSelUI();
       return;
+    }
+    if (show === 'folders' && list.length) {
+      const hint = h('div', { class: 'lib-hint' }, `${icon('info')}<span>${esc(t('notesHidden', list.length))}</span>`);
+      const b = h('button', { class: 'btn small' }, esc(t('showBoth')));
+      b.onclick = async () => { await this.app.setSettings({ libraryShow: 'both' }); this.render(); };
+      hint.append(b); box.append(hint);
     }
     if (show !== 'folders') {
       const groups = [];

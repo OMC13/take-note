@@ -27,6 +27,10 @@ const App = {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyTheme());
     this.applyChromeSettings();
     tn.on('update-available', (info) => this.offerUpdate(info));
+    // keep the library in sync with the notes folder (changes made in File Explorer, sync apps…)
+    const sync = () => { if (this.view === 'library') Library.refresh(); else this.libraryDirty = true; };
+    tn.on('notes-changed', sync);
+    window.addEventListener('focus', () => { if (this.view === 'library') Library.refresh(); });
     tn.on('update-progress', (p) => { if (this._updating) $('#toast span').textContent = t('downloadingUpdate', p.pct); });
   },
   showSupport() { $('#support').hidden = false; },

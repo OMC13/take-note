@@ -129,6 +129,7 @@ app.whenReady().then(async () => {
   });
   nativeTheme.themeSource = store.getSettings().theme || 'system';
   createWindow();
+  store.startWatch(() => { if (win && !win.isDestroyed()) win.webContents.send('notes-changed'); });
 });
 
 app.on('window-all-closed', () => app.quit());

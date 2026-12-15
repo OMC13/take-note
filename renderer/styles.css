@@ -534,3 +534,6 @@ html[dir="rtl"] .nav-item .chev.closed svg { transform: rotate(180deg); }
 .cmd-select.narrow { width: 100px; }
 @media (max-width: 1400px) { .support-btn span { display: none; } }
 @media (max-width: 1180px) { #cmdbar .cmd-sep { margin: 0 2px; } #sel-font { width: 120px; } }
+
+.lib-hint { display: flex; align-items: center; gap: 10px; margin: 16px 0; padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); color: var(--text); font-size: 13px; }
+.lib-hint span { flex: 1; }

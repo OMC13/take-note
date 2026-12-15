@@ -28,7 +28,7 @@ contextBridge.exposeInMainWorld('tn', {
   update: { check: inv('update:check'), download: inv('update:download'), install: inv('update:install'), openPage: inv('update:open-page') },
   pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch { return f.path || ''; } },
   on: (ch, fn) => {
-    const ok = ['open-path', 'before-close', 'find-result', 'update-available', 'update-progress'];
+    const ok = ['open-path', 'before-close', 'find-result', 'update-available', 'update-progress', 'notes-changed'];
     if (ok.includes(ch)) ipcRenderer.on(ch, (_e, ...a) => fn(...a));
   }
 });

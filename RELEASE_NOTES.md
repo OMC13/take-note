@@ -1,12 +1,6 @@
-## TakeNote 1.2.0 — groups, multi-select and paper colors 🎨
-
-### New
-- **Paper color**: give each note its own paper — white, cream, yellow, blue, green, pink, gray, dark, navy, black or any custom color. Text colors adapt automatically for contrast.
-- **Folder groups**: put folders in groups, each with its own icon and cover. Groups appear in the sidebar (collapsible) and in *All notes*.
-- **Folder covers**: a photo or a gradient on any folder.
-- **Multi-select**: checkboxes on cards, Ctrl/Shift + click, Ctrl + A, then move, pin or delete many notes or folders at once (Delete key works too).
-- **Save**: *File → Save* (Ctrl + S) for notes, and *Save a copy as .tnote* (Ctrl + Shift + S) — a single portable file with its images inside. Opening a `.tnote` from outside imports it.
+## TakeNote 1.2.1 — library sync fixes 🔄
 
 ### Fixed
-- The title bar could break after switching between light and dark themes.
-- Right-clicking a folder in *All notes* now shows the same full menu as in the sidebar.
+- **The library now stays in sync with the notes folder.** Notes you add, delete, copy or rename in File Explorer (or with a sync app) show up right away, no restart needed.
+- **New notes no longer disappear from *All notes*** when the view is set to *Folders* only. If there are no folders, notes are shown; if there are, a hint tells you how many notes are hidden, with a button to show them.
+- **Copied `.tnote` files get their own identity.** A note file duplicated in the folder used to share the original's ID, which could make deleting or opening the wrong one. The copy now gets a new ID automatically, and the original keeps its own.

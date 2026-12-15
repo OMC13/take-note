@@ -44,6 +44,7 @@ function safeName(s) {
 }
 
 async function writeAtomic(file, data) {
+  if (typeof mute === 'function') mute();
   const tmp = file + '.' + crypto.randomBytes(3).toString('hex') + '.tmp';
   await fsp.writeFile(tmp, data, 'utf8');
   await fsp.rename(tmp, file);
@@ -72,6 +73,23 @@ async function init() {
   await fsp.mkdir(settings.notesDir, { recursive: true });
   await ensureDirs();
   persistSettings();
+}
+
+// ---------- watch the notes folder for changes made outside the app ----------
+let watcher = null, watchTimer = null, onExternalChange = null, muteUntil = 0;
+function mute(ms = 1500) { muteUntil = Date.now() + ms; }
+function startWatch(cb) {
+  if (cb) onExternalChange = cb;
+  try { watcher && watcher.close(); } catch {}
+  try {
+    watcher = fs.watch(root(), { recursive: true }, (_ev, file) => {
+      if (!file || String(file).startsWith(META_DIR) || /\.tmp$/.test(file)) return;
+      if (!/\.tnote$/i.test(file) && String(file).includes('.')) return;
+      if (Date.now() < muteUntil) return;
+      clearTimeout(watchTimer);
+      watchTimer = setTimeout(() => onExternalChange && onExternalChange(), 400);
+    });
+  } catch { watcher = null; }
 }
 
 function persistSettings() {
@@ -178,17 +196,46 @@ async function scanDir(dir, out) {
         }
         c.meta.folder = folderOf(p);
         c.meta.path = p;
-        index.set(c.meta.id, p);
         out.push(c.meta);
       } catch { /* ignore broken file */ }
     }
   }
 }
 
+async function reId(meta) {
+  // a copied .tnote carries the same id as its original: give the copy its own id
+  const p = meta.path;
+  const n = JSON.parse(await fsp.readFile(p, 'utf8'));
+  const old = n.id, nid = uid();
+  try { if (await exists(assetsDir(old))) await fsp.cp(assetsDir(old), assetsDir(nid), { recursive: true }); } catch {}
+  n.html = (n.html || '').split(`tnasset://${old}/`).join(`tnasset://${nid}/`);
+  n.cover = (n.cover || '').split(`tnasset://${old}/`).join(`tnasset://${nid}/`);
+  n.id = nid; delete n.portable;
+  await writeAtomic(p, JSON.stringify(n, null, 1));
+  const st = await fsp.stat(p);
+  const m = { ...metaFrom(n, p), folder: folderOf(p), path: p };
+  cache.set(p, { mtime: st.mtimeMs, meta: m });
+  return m;
+}
 async function listNotes() {
+  const prev = new Map(index);
   index.clear();
   const out = [];
   await scanDir(root(), out);
+  const byId = new Map();
+  for (const m of out) { if (!byId.has(m.id)) byId.set(m.id, []); byId.get(m.id).push(m); }
+  for (const [id, list] of byId) {
+    if (list.length > 1) {
+      // keep the id on the file we already knew (else the oldest one)
+      list.sort((a, b) => (a.path === prev.get(id) ? -1 : b.path === prev.get(id) ? 1 : (a.created || 0) - (b.created || 0) || a.path.localeCompare(b.path)));
+      for (let i = 1; i < list.length; i++) {
+        const m = await reId(list[i]);
+        out[out.indexOf(list[i])] = m;
+        index.set(m.id, m.path);
+      }
+    }
+    index.set(id, list[0].path);
+  }
   return out;
 }
 
@@ -408,6 +455,7 @@ async function changeNotesDir(dir, moveExisting) {
   setSettings({ notesDir: dir });
   cache.clear(); index.clear();
   await ensureDirs();
+  startWatch();
   return getSettings();
 }
 
@@ -415,7 +463,7 @@ module.exports = {
   init, getSettings, setSettings, loadSession, saveSession,
   listFolders, createFolder, renameFolder, deleteFolder,
   listNotes: async () => ({ notes: await listNotes(), trash: await listTrash(), folders: await listFolders(), folderMeta: readFolderMeta(), groups: readGroups(), root: root() }),
-  setFolderMeta, saveGroups, exportTnote, importTnote,
+  setFolderMeta, saveGroups, exportTnote, importTnote, startWatch, mute,
   readNote, saveNote, createNote, moveNote, duplicateNote, trashNote, restoreNote, deleteForever, emptyTrash,
   notePath: pathOf, saveAssetData, saveAssetFile, assetPath, changeNotesDir
 };
