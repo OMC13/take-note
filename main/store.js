@@ -171,7 +171,7 @@ function metaFrom(n, p) {
   const thumb = (n.html || '').match(/<img[^>]+src="(tnasset:\/\/[^"]+)"/);
   return {
     id: n.id, title: n.title || '', preview: (n.text || '').slice(0, 300),
-    created: n.created, updated: n.updated, pinned: !!n.pinned, color: n.color || '', icon: n.icon || '', cover: n.cover || '', paper: n.paper || '',
+    created: n.created, updated: n.updated, pinned: !!n.pinned, color: n.color || '', icon: n.icon || '', cover: n.cover || '', paper: n.paper || '', pattern: n.pattern || '',
     folder: folderOf(p), path: p, thumb: thumb ? thumb[1] : '', hasSketch: /data-sketch/.test(n.html || ''),
     words: (n.text || '').trim() ? (n.text || '').trim().split(/\s+/).length : 0
   };
@@ -277,7 +277,7 @@ async function saveNote(note) {
     version: 1, id: note.id, title: note.title || '', html: note.html || '', text: note.text || '',
     created: note.created || Date.now(), updated: note.updated || Date.now(),
     pinned: !!note.pinned, color: note.color || '', font: note.font || null,
-    icon: note.icon || '', cover: note.cover || '', paper: note.paper || ''
+    icon: note.icon || '', cover: note.cover || '', paper: note.paper || '', pattern: note.pattern || ''
   };
   const target = await uniquePath(dir, safeName(displayTitle(data)), cur);
   await writeAtomic(target, JSON.stringify(data, null, 1));
@@ -381,7 +381,7 @@ async function inlineAssets(str) {
 async function exportTnote(id, dest) {
   const n = await readNote(id);
   if (!n) throw new Error('Note not found');
-  const out = { version: 1, portable: true, id: n.id, title: n.title, text: n.text, created: n.created, updated: n.updated, color: n.color || '', icon: n.icon || '', paper: n.paper || '', font: n.font || null };
+  const out = { version: 1, portable: true, id: n.id, title: n.title, text: n.text, created: n.created, updated: n.updated, color: n.color || '', icon: n.icon || '', paper: n.paper || '', pattern: n.pattern || '', font: n.font || null };
   out.html = await inlineAssets(n.html || '');
   out.cover = await inlineAssets(n.cover || '');
   await fsp.writeFile(dest, JSON.stringify(out));

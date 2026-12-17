@@ -548,6 +548,11 @@ const App = {
 
   // ------------------------------------------------ find / replace
   bindFind() {
+    // keep the find bar under the command bar, which can wrap to several rows
+    const bar = $('#cmdbar');
+    const place = () => document.documentElement.style.setProperty('--cmd-bottom', Math.round(bar.getBoundingClientRect().bottom) + 'px');
+    if (bar && window.ResizeObserver) new ResizeObserver(place).observe(bar);
+    if (bar) place();
     const inp = $('#find-input');
     inp.addEventListener('input', () => { this.find.q = inp.value; this.runFind(true); });
     inp.addEventListener('keydown', (e) => {

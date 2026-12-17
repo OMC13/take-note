@@ -444,6 +444,7 @@ const Library = {
   card(n) {
     const el = h('div', { class: 'card' });
     if (n.paper) { el.style.setProperty('--paper', n.paper); el.classList.add('papered', paperIsDark(n.paper) ? 'paper-dark' : 'paper-light'); }
+    if (n.pattern) applyPattern(el, n.pattern);
     if (n.color) el.append(h('div', { class: 'c-color', style: `background:${n.color}` }));
     if (n.cover) el.append(h('div', { class: 'c-thumb', style: `background:${coverCss(n.cover)}` }));
     else if (n.thumb) el.append(h('div', { class: 'c-thumb' + (n.hasSketch ? ' sketch' : ''), style: `background-image:url("${n.thumb}")` }));

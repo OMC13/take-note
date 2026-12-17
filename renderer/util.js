@@ -192,17 +192,43 @@ function toast(text, actionLabel, action, ms = 4000) {
 
 // ---- Icons (emoji) & covers ----
 const EMOJIS = ('📝 📒 📓 📔 📕 📗 📘 📙 📚 📖 🗒️ 🗂️ 📁 📂 📌 📍 📎 🖇️ ✏️ 🖊️ 🖌️ 🎨 🖼️ 🎬 🎥 🎞️ 📷 🎵 🎧 🎤 🎮 🕹️ 💡 🔥 ⭐ ✨ ⚡ 💎 🚀 🎯 🏆 🎁 🎉 ❤️ 💜 💙 💚 💛 🧡 🤍 ✅ ☑️ ❗ ❓ ⚠️ 🔒 🔑 🧠 💼 💰 💳 🧾 📈 📊 🗓️ ⏰ ⌛ 🏠 🏢 🕌 ✈️ 🚗 🌍 🌙 ☀️ 🌱 🌸 🍕 ☕ 🍰 🛒 🎓 🏋️ ⚽ 🐈 🐶 👤 👥 💬 📞 ✉️ 💻 📱 ⚙️ 🔧 🧪 🧩 🇹🇳').split(' ');
+// Soft "bloom" backgrounds in the Windows 11 / TakeNote palette (index = saved value, keep the order).
 const COVERS = [
-  'linear-gradient(135deg,#26307A,#121842)', 'linear-gradient(135deg,#FF8A65,#FF4F7B)', 'linear-gradient(135deg,#7B5CFF,#19B8FF)',
-  'linear-gradient(135deg,#00C6A7,#1E4D92)', 'linear-gradient(135deg,#F7B733,#FC4A1A)', 'linear-gradient(135deg,#C9D6FF,#E2E2E2)',
-  'linear-gradient(135deg,#0F2027,#2C5364)', 'linear-gradient(135deg,#FBD3E9,#BB377D)', 'linear-gradient(135deg,#a8e063,#56ab2f)',
-  'linear-gradient(135deg,#ece9e6,#ffffff)'
+  'radial-gradient(70% 120% at 85% 10%, #3E5199 0%, transparent 60%), radial-gradient(60% 110% at 8% 100%, rgba(255,111,97,.45) 0%, transparent 60%), #1E2A44',
+  'radial-gradient(60% 120% at 18% 20%, #FFD0C4 0%, transparent 62%), radial-gradient(55% 110% at 85% 85%, #FFC2D4 0%, transparent 60%), #FFEDE7',
+  'radial-gradient(60% 120% at 15% 15%, #C9DFFF 0%, transparent 62%), radial-gradient(55% 110% at 88% 90%, #D5CCFF 0%, transparent 60%), #EAF2FF',
+  'radial-gradient(60% 120% at 12% 85%, #B4EAD8 0%, transparent 62%), radial-gradient(55% 110% at 85% 15%, #C8E9FF 0%, transparent 60%), #E5F7F0',
+  'radial-gradient(60% 120% at 20% 20%, #DCD2FF 0%, transparent 62%), radial-gradient(55% 110% at 85% 85%, #FFD6EA 0%, transparent 60%), #F1ECFF',
+  'radial-gradient(60% 120% at 15% 80%, #FFE19A 0%, transparent 62%), radial-gradient(55% 110% at 85% 20%, #FFC9B6 0%, transparent 60%), #FFF4DA',
+  'radial-gradient(70% 120% at 80% 15%, #1F6FA8 0%, transparent 60%), radial-gradient(60% 110% at 10% 95%, rgba(47,191,155,.45) 0%, transparent 60%), #0F2E4A',
+  'radial-gradient(70% 130% at 25% 0%, #3B7BF6 0%, transparent 60%), radial-gradient(60% 120% at 90% 100%, #8B7CF6 0%, transparent 62%), #0E2350',
+  'radial-gradient(60% 120% at 15% 20%, #E6EBF2 0%, transparent 62%), radial-gradient(55% 110% at 85% 85%, #F5EBDF 0%, transparent 60%), #F3F4F6',
+  'radial-gradient(70% 120% at 85% 10%, #434A5C 0%, transparent 60%), radial-gradient(60% 110% at 10% 100%, rgba(139,124,246,.35) 0%, transparent 60%), #262A33'
 ];
+// Illustrated covers: renderer/covers/<name>.svg (drawing) + <name>-bg.svg (tile). Made by build/gen-covers.py.
+const ART_COVERS = {
+  work: '#E8EEFB', content: '#FFE7EC', games: '#E7E4FF', todo: '#DDF5EC', ideas: '#FFF3D1', study: '#E3EEFF', music: '#EFE9FF', film: '#E9ECF5',
+  design: '#FFE9E3', code: '#E2E8F4', travel: '#A9CCFF', calm: '#CFE7FF', night: '#1E2A44', food: '#FFEBD6', finance: '#E4F4E8'
+};
+// A picture cover may carry a saved position: "<url>#p=<x>,<y>" (percent, like background-position).
+function coverParts(cover) {
+  const m = /^(.*)#p=(-?[\d.]+),(-?[\d.]+)$/.exec(cover || '');
+  return m ? { base: m[1], x: +m[2], y: +m[3] } : { base: cover || '', x: 50, y: 50 };
+}
+function coverWithPos(base, x, y) {
+  base = coverParts(base).base;
+  x = Math.round(Math.max(0, Math.min(100, x))); y = Math.round(Math.max(0, Math.min(100, y)));
+  return x === 50 && y === 50 ? base : `${base}#p=${x},${y}`;
+}
+const isPictureCover = (c) => !!c && !/^(gradient|art):/.test(c);
 function coverCss(cover) {
   if (!cover) return '';
   const m = /^gradient:(\d+)$/.exec(cover);
   if (m) return COVERS[+m[1]] || COVERS[0];
-  return `url("${cover}") center/cover no-repeat`;
+  const a = /^art:([a-z]+)$/.exec(cover);
+  if (a) { const n = ART_COVERS[a[1]] ? a[1] : 'work'; return `url("covers/${n}.svg") center / auto 88% no-repeat, url("covers/${n}-bg.svg") center / auto 100% repeat, ${ART_COVERS[n]}`; }
+  const { base, x, y } = coverParts(cover);
+  return `url("${base}") ${x}% ${y}% / cover no-repeat`;
 }
 function showFloat(panel, anchor, x, y) {
   panel.hidden = false;
@@ -217,6 +243,7 @@ function showFloat(panel, anchor, x, y) {
 }
 function showEmojiPicker(anchor, onPick, x = 0, y = 0) {
   const p = $('#emoji-panel');
+  p.classList.remove('cover-panel');
   p.innerHTML = '';
   const grid = h('div', { class: 'emoji-grid' });
   let close;
@@ -229,14 +256,19 @@ function showEmojiPicker(anchor, onPick, x = 0, y = 0) {
 function showCoverPicker(anchor, onPick) {
   const p = $('#emoji-panel');
   p.innerHTML = '';
+  p.classList.add('cover-panel');
   let close;
+  const pick = (v) => { close(); onPick(v); };
   const up = h('button', { class: 'btn small' }, `${icon('image')}${esc(t('uploadImage'))}`);
-  up.onclick = () => { close(); onPick('upload'); };
+  up.onclick = () => pick('upload');
+  const art = h('div', { class: 'cover-grid art' });
+  Object.keys(ART_COVERS).forEach(n => { const b = h('button', { class: 'cover-sw', style: `background:${coverCss('art:' + n)}`, title: t('art_' + n) }); b.onclick = () => pick('art:' + n); art.append(b); });
   const grid = h('div', { class: 'cover-grid' });
-  COVERS.forEach((c, i) => { const b = h('button', { class: 'cover-sw', style: `background:${c}` }); b.onclick = () => { close(); onPick('gradient:' + i); }; grid.append(b); });
+  COVERS.forEach((c, i) => { const b = h('button', { class: 'cover-sw', style: `background:${c}` }); b.onclick = () => pick('gradient:' + i); grid.append(b); });
   const rm = h('button', { class: 'btn small' }, esc(t('removeCover')));
-  rm.onclick = () => { close(); onPick(''); };
-  p.append(up, grid, rm);
+  rm.onclick = () => pick('');
+  const foot = h('div', { class: 'fp-row' }); foot.append(up, rm);
+  p.append(h('div', { class: 'fp-title' }, esc(t('illustrations'))), art, h('div', { class: 'fp-title' }, esc(t('colors'))), grid, foot);
   close = showFloat(p, anchor);
 }
 
@@ -248,21 +280,63 @@ function paperIsDark(hx) {
   const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.35;
 }
+// ---- Paper patterns (drawn in a neutral grey ink so they work on light and dark paper) ----
+const PATTERNS = ['', 'lines', 'grid', 'dots', 'graph', 'waves', 'stars', 'hearts', 'leaves', 'doodles', 'confetti', 'diagonal'];
+const svgUri = (w, hh, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${hh}' viewBox='0 0 ${w} ${hh}'>${body}</svg>`)}")`;
+function patternStyle(name) {
+  const ink = 'rgba(128,128,128,.22)', soft = 'rgba(128,128,128,.12)', st = `fill='none' stroke='${ink}' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'`;
+  switch (name) {
+    case 'lines': return { image: `linear-gradient(to bottom, transparent calc(100% - 1px), ${ink} calc(100% - 1px))`, size: '100% 32px' };
+    case 'grid': return { image: `linear-gradient(${soft} 1px, transparent 1px), linear-gradient(90deg, ${soft} 1px, transparent 1px)`, size: '24px 24px' };
+    case 'dots': return { image: `radial-gradient(circle, ${ink} 1.3px, transparent 1.8px)`, size: '22px 22px' };
+    case 'graph': return { image: `linear-gradient(${ink} 1px, transparent 1px), linear-gradient(90deg, ${ink} 1px, transparent 1px), linear-gradient(${soft} 1px, transparent 1px), linear-gradient(90deg, ${soft} 1px, transparent 1px)`, size: '60px 60px, 60px 60px, 12px 12px, 12px 12px' };
+    case 'diagonal': return { image: `repeating-linear-gradient(45deg, ${soft} 0 1px, transparent 1px 14px)`, size: 'auto' };
+    case 'waves': return { image: svgUri(64, 32, `<path d='M0 16q8-8 16 0t16 0 16 0 16 0' ${st}/>`), size: '64px 32px' };
+    case 'stars': return { image: svgUri(90, 90, `<path d='M22 14l2.2 5 5.3.5-4 3.6 1.2 5.2-4.7-2.8-4.7 2.8 1.2-5.2-4-3.6 5.3-.5z' ${st}/><circle cx='66' cy='30' r='1.8' fill='${ink}'/><path d='M60 62v10M55 67h10' ${st}/><circle cx='22' cy='70' r='1.4' fill='${ink}'/>`), size: '90px 90px' };
+    case 'hearts': return { image: svgUri(80, 80, `<path d='M20 28c-6-4-9-7-9-11a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 4-3 7-9 11z' ${st}/><path d='M60 66c-4-3-6-5-6-8a3 3 0 0 1 6-.7 3 3 0 0 1 6 .7c0 3-2 5-6 8z' ${st}/><circle cx='62' cy='20' r='1.6' fill='${ink}'/>`), size: '80px 80px' };
+    case 'leaves': return { image: svgUri(96, 96, `<path d='M20 40c0-14 10-22 24-22 0 14-10 22-24 22zM20 40l14-12' ${st}/><path d='M70 82c-10 0-16-7-16-17 10 0 16 7 16 17zM70 82l-9-10' ${st}/>`), size: '96px 96px' };
+    case 'doodles': return { image: svgUri(120, 120, `<circle cx='22' cy='24' r='7' ${st}/><path d='M70 18l8 14H62z' ${st}/><path d='M100 60l10 10M110 60l-10 10' ${st}/><rect x='18' y='78' width='14' height='14' rx='3' ${st}/><path d='M54 94q6-8 12 0t12 0' ${st}/><path d='M60 54v8M56 58h8' ${st}/>`), size: '120px 120px' };
+    case 'confetti': return { image: svgUri(110, 110, `<rect x='16' y='18' width='10' height='4' rx='2' fill='rgba(255,111,97,.35)' transform='rotate(30 21 20)'/><circle cx='70' cy='24' r='3' fill='rgba(59,123,246,.32)'/><rect x='88' y='70' width='10' height='4' rx='2' fill='rgba(47,191,155,.38)' transform='rotate(-40 93 72)'/><circle cx='34' cy='76' r='3' fill='rgba(255,201,77,.5)'/><rect x='56' y='92' width='9' height='4' rx='2' fill='rgba(139,124,246,.38)' transform='rotate(70 60 94)'/><circle cx='100' cy='30' r='2' fill='rgba(255,111,97,.35)'/>`), size: '110px 110px' };
+    default: return null;
+  }
+}
+function applyPattern(el, name, local) {
+  const p = patternStyle(name);
+  el.classList.toggle('patterned', !!p);
+  el.style.backgroundImage = p ? p.image : '';
+  el.style.backgroundSize = p ? p.size : '';
+  el.style.backgroundAttachment = p && local ? 'local' : '';
+}
 function showPaperPicker(anchor, current, onPick) {
+  // current: { paper, pattern }. The panel stays open so colour and pattern can be combined.
   const p = $('#emoji-panel');
-  p.innerHTML = '';
+  p.classList.remove('cover-panel');
+  const st = { paper: current.paper || '', pattern: current.pattern || '' };
   let close;
-  const grid = h('div', { class: 'paper-grid' });
-  PAPERS.forEach(c => {
-    const b = h('button', { class: 'paper-sw' + (c === (current || '') ? ' on' : '') + (c ? '' : ' auto'), style: c ? `background:${c}` : '', title: c || t('paperDefault') }, c ? '' : 'A');
-    b.addEventListener('mousedown', e => e.preventDefault());
-    b.onclick = () => { close(); onPick(c); };
-    grid.append(b);
-  });
-  const custom = h('input', { type: 'color', value: current && /^#[0-9a-f]{6}$/i.test(current) ? current : '#ffffff' });
-  custom.addEventListener('change', () => { close(); onPick(custom.value); });
-  const row = h('label', { class: 'paper-custom' }, `<span>${esc(t('customColor'))}</span>`);
-  row.append(custom);
-  p.append(h('div', { class: 'fp-title' }, esc(t('paperColor'))), grid, row);
+  const render = () => {
+    p.innerHTML = '';
+    const grid = h('div', { class: 'paper-grid' });
+    PAPERS.forEach(c => {
+      const b = h('button', { class: 'paper-sw' + (c === st.paper ? ' on' : '') + (c ? '' : ' auto'), style: c ? `background:${c}` : '', title: c || t('paperDefault') }, c ? '' : 'A');
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.onclick = () => { st.paper = c; onPick({ paper: c }); render(); };
+      grid.append(b);
+    });
+    const custom = h('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(st.paper) ? st.paper : '#ffffff' });
+    custom.addEventListener('change', () => { st.paper = custom.value; onPick({ paper: custom.value }); render(); });
+    const row = h('label', { class: 'paper-custom' }, `<span>${esc(t('customColor'))}</span>`);
+    row.append(custom);
+    const pats = h('div', { class: 'pattern-grid' });
+    PATTERNS.forEach(n => {
+      const b = h('button', { class: 'pattern-sw' + (n === st.pattern ? ' on' : ''), title: t('pat_' + (n || 'none')) });
+      if (st.paper) { b.style.backgroundColor = st.paper; b.classList.add(paperIsDark(st.paper) ? 'paper-dark' : 'paper-light'); }
+      if (n) applyPattern(b, n); else b.innerHTML = icon('dismiss');
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.onclick = () => { st.pattern = n; onPick({ pattern: n }); render(); };
+      pats.append(b);
+    });
+    p.append(h('div', { class: 'fp-title' }, esc(t('paperColor'))), grid, row, h('div', { class: 'fp-title' }, esc(t('paperPattern'))), pats);
+  };
+  render();
   close = showFloat(p, anchor);
 }

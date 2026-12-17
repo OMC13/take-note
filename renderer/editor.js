@@ -50,10 +50,12 @@ class NoteEditor {
     this.el.classList.remove('papered', 'paper-dark', 'paper-light');
     if (p) { this.el.style.setProperty('--paper', p); this.el.classList.add('papered', paperIsDark(p) ? 'paper-dark' : 'paper-light'); }
     else this.el.style.removeProperty('--paper');
+    applyPattern(this.el, this.note.pattern, true);
   }
-  pickPaper(anchor) { showPaperPicker(anchor, this.note.paper, (c) => this.setMeta({ paper: c })); }
+  pickPaper(anchor) { showPaperPicker(anchor, this.note, (patch) => this.setMeta(patch)); }
   renderHeader() {
     const n = this.note;
+    this.endReposition && this.endReposition();
     this.applyPaper();
     this.cover.hidden = !n.cover;
     this.el.classList.toggle('has-cover', !!n.cover);
@@ -62,6 +64,7 @@ class NoteEditor {
     if (n.cover) {
       const bar = h('div', { class: 'cover-actions' });
       const chg = h('button', { class: 'btn small' }, esc(t('changeCover'))); chg.onclick = () => this.pickCover(chg);
+      if (isPictureCover(n.cover)) { const mv = h('button', { class: 'btn small' }, esc(t('reposition'))); mv.onclick = () => this.startReposition(); bar.append(mv); }
       const rm = h('button', { class: 'btn small' }, esc(t('removeCover'))); rm.onclick = () => this.setMeta({ cover: '' });
       bar.append(chg, rm); this.cover.append(bar);
     }
@@ -71,7 +74,55 @@ class NoteEditor {
     this.addBar.innerHTML = '';
     if (!n.icon) { const b = h('button', { class: 'add-btn' }, `☺ ${esc(t('addIcon'))}`); b.onclick = () => showEmojiPicker(b, (em) => this.setMeta({ icon: em })); this.addBar.append(b); }
     if (!n.cover) { const b = h('button', { class: 'add-btn' }, `${icon('image')}${esc(t('addCover'))}`); b.onclick = () => this.pickCover(b); this.addBar.append(b); }
-    { const b = h('button', { class: 'add-btn' }, `${icon('paint_brush')}${esc(t('paperColor'))}`); b.onclick = () => this.pickPaper(b); this.addBar.append(b); }
+    { const b = h('button', { class: 'add-btn' }, `${icon('paint_brush')}${esc(t('paperStyle'))}`); b.onclick = () => this.pickPaper(b); this.addBar.append(b); }
+  }
+  // Drag a picture cover up/down (or sideways for tall pictures), then save the position.
+  startReposition() {
+    const cv = this.cover;
+    const { base, x, y } = coverParts(this.note.cover);
+    const img = new Image(); img.src = base;
+    let px = x, py = y, drag = null;
+    cv.classList.add('repositioning');
+    cv.innerHTML = '';
+    const hint = h('div', { class: 'cover-hint' }, esc(t('dragToReposition')));
+    const bar = h('div', { class: 'cover-actions' });
+    const save = h('button', { class: 'btn small accent' }, esc(t('savePosition')));
+    const cancel = h('button', { class: 'btn small' }, esc(t('cancel')));
+    bar.append(save, cancel); cv.append(hint, bar);
+    const overflow = () => {
+      const W = cv.clientWidth, H = cv.clientHeight, nw = img.naturalWidth || W, nh = img.naturalHeight || H;
+      const k = Math.max(W / nw, H / nh);
+      return { ox: nw * k - W, oy: nh * k - H };
+    };
+    const show = () => { cv.style.backgroundPosition = `${px}% ${py}%`; };
+    const down = (e) => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      e.preventDefault();
+      drag = { sx: e.clientX, sy: e.clientY, x: px, y: py, ...overflow() };
+      cv.classList.add('grabbing');
+    };
+    const move = (e) => {
+      if (!drag) return;
+      if (drag.oy > 0.5) py = Math.max(0, Math.min(100, drag.y - (e.clientY - drag.sy) / drag.oy * 100));
+      if (drag.ox > 0.5) px = Math.max(0, Math.min(100, drag.x - (e.clientX - drag.sx) / drag.ox * 100));
+      show();
+    };
+    const up = () => { drag = null; cv.classList.remove('grabbing'); };
+    const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.renderHeader(); } if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); save.click(); } };
+    cv.addEventListener('mousedown', down);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    document.addEventListener('keydown', key, true);
+    this.endReposition = () => {
+      cv.removeEventListener('mousedown', down);
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+      document.removeEventListener('keydown', key, true);
+      cv.classList.remove('repositioning', 'grabbing');
+      this.endReposition = null;
+    };
+    save.onclick = () => this.setMeta({ cover: coverWithPos(base, px, py) });
+    cancel.onclick = () => this.renderHeader();
   }
   pickCover(anchor) {
     showCoverPicker(anchor, async (v) => {
@@ -79,6 +130,9 @@ class NoteEditor {
         const files = await tn.pickImages();
         if (!files.length) return;
         v = await tn.assets.saveFile(this.note.id, files[0]);
+        this.setMeta({ cover: v });
+        this.startReposition();
+        return;
       }
       this.setMeta({ cover: v });
     });
